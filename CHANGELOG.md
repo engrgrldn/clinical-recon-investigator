@@ -7,8 +7,8 @@
 - Test suite: 50 tests, all passing (the earlier suite had 78 assertions; it is not a like-for-like count).
 - The agent definition now uses Bash with `python scripts/invoke_recon_check.py`; the guardrails are unchanged.
 
-## 2026-11-26: public copy prepared (pending approval)
-- Fresh repository built from the working pilot, with no earlier history. Internal document references and local paths removed. Absolute paths in the evaluation records replaced with relative ones (`.\`). The agent home is now the placeholder `<PILOT_HOME>`. Run logs are not tracked. README now has Install, Data and License sections.
+## 2026-11-26: standalone repository prepared
+- Fresh repository built from the working pilot, with no earlier history. Document references and local paths that pointed outside the project removed. Absolute paths in the evaluation records replaced with relative ones (`.\`). The agent home is now the placeholder `<PILOT_HOME>`. Run logs are not tracked. README now has Install, Data and License sections.
 
 ## 2026-11-26: git repository (manual)
 - Initialised a local git repository: added `.gitignore`, `.gitattributes` (`* -text`, so files are stored exactly and evidence hashes stay valid), an `agent\` mirror of the agent definition, and a README "Repository" section.

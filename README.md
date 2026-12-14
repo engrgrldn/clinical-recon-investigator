@@ -76,4 +76,4 @@ All studies, subjects, lab records and results are synthetic: they are generated
 
 ## License
 
-No license yet. One will be added once publication is approved.
+MIT. See [LICENSE](LICENSE). All data in this repository is synthetic.
