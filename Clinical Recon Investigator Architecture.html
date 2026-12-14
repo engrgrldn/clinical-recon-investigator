@@ -1,0 +1,418 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Clinical Recon Investigator Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column; the system diagram gets a wide scroll lane; evidence-class colours carry meaning throughout */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --sunk: #eaeef4;
+  --ink: #141b2b;
+  --muted: #5a6478;
+  --line: #c9d1de;
+  --accent: #2446a8;
+  --accent-soft: #e3e9f8;
+  --accent-ink: #ffffff;
+  --stop: #b8402a;
+  --stop-soft: #f8e6e1;
+  --ok: #1f7a55;
+  --hyp: #9a6a00;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1420; --surface: #171e2d; --sunk: #1e2738; --ink: #e6eaf2; --muted: #9aa5ba; --line: #334059;
+    --accent: #8aa6f5; --accent-soft: #24315a; --accent-ink: #0f1420; --stop: #f08a72; --stop-soft: #3a2420;
+    --ok: #5cc79a; --hyp: #e0b04a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1420; --surface: #171e2d; --sunk: #1e2738; --ink: #e6eaf2; --muted: #9aa5ba; --line: #334059;
+  --accent: #8aa6f5; --accent-soft: #24315a; --accent-ink: #0f1420; --stop: #f08a72; --stop-soft: #3a2420;
+  --ok: #5cc79a; --hyp: #e0b04a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1160px; margin: 0 auto; padding-block: 40px 72px; display: grid; gap: 56px; }
+.prose { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.05; font-weight: 700; }
+h2 { font-size: 1.6rem; font-weight: 600; line-height: 1.15; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--font-mono); font-size: 0.9em; }
+section { display: grid; gap: 20px; }
+.head { display: grid; gap: 14px; }
+.lede { font-size: 1.15rem; color: var(--ink); max-width: 62ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 6px; }
+.fact { font-family: var(--font-mono); font-size: 0.8rem; padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); font-variant-numeric: tabular-nums; }
+.fact b { font-weight: 600; color: var(--accent); }
+
+/* diagram */
+.lane { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.lane svg { display: block; min-width: 920px; width: 100%; height: auto; }
+svg text { font-family: var(--font-body); fill: var(--ink); }
+svg .hdr { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); text-transform: uppercase; }
+svg .t { font-size: 13px; font-weight: 600; }
+svg .s { font-size: 11px; fill: var(--muted); }
+svg .m { font-family: var(--font-mono); font-size: 11px; }
+svg .mb { font-family: var(--font-mono); font-size: 12px; font-weight: 600; fill: var(--accent); }
+svg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+svg .sunk { fill: var(--sunk); stroke: var(--line); stroke-width: 1; }
+svg .acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+svg .human { fill: var(--accent); stroke: none; }
+svg .human-t { fill: var(--accent-ink); font-size: 13px; font-weight: 600; }
+svg .human-s { fill: var(--accent-ink); font-size: 11px; opacity: 0.9; }
+svg .chip { fill: var(--surface); stroke: var(--line); }
+svg .chip-t { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); }
+svg .pill { fill: var(--stop-soft); stroke: var(--stop); stroke-width: 1; }
+svg .pill-t { font-family: var(--font-mono); font-size: 10.5px; fill: var(--stop); }
+svg .flow { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+svg .flow2 { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; }
+svg .ah { fill: var(--accent); }
+svg .ah2 { fill: var(--muted); }
+svg .rule { stroke: var(--line); stroke-width: 1; }
+svg .no { stroke: var(--stop); stroke-width: 2; stroke-linecap: round; }
+svg .dem { fill: var(--ok); }
+svg .hyp { fill: none; stroke: var(--hyp); stroke-width: 1.6; stroke-dasharray: 3 2; }
+svg .mis { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+svg .num { fill: var(--accent); }
+svg .num-t { fill: var(--accent-ink); font-family: var(--font-mono); font-size: 10px; font-weight: 600; }
+svg .tag { fill: var(--sunk); stroke: none; }
+svg .tag-t { font-family: var(--font-mono); font-size: 9.5px; fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 0.85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 28px; height: 0; border-top: 2px solid var(--accent); display: inline-block; }
+.sw.d { border-top: 2px dashed var(--muted); }
+
+/* three layers */
+.layers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.layer { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.layer .verb { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.layer p { color: var(--muted); font-size: 0.95rem; }
+.layer.h { background: var(--accent); border-color: var(--accent); }
+.layer.h .verb, .layer.h h3, .layer.h p { color: var(--accent-ink); }
+
+/* evidence classes */
+.classes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.cls { padding: 16px 18px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 6px; min-width: 0; }
+.cls .k { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.mk { width: 14px; height: 14px; border-radius: 2px; flex: none; }
+.mk.d { background: var(--ok); }
+.mk.h { border: 2px dashed var(--hyp); }
+.mk.m { border: 2px solid var(--muted); }
+.cls p { color: var(--muted); font-size: 0.92rem; }
+.cls .ex { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink); background: var(--sunk); padding: 8px 10px; border-radius: 4px; }
+
+/* guardrails */
+.guards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+.guards li { display: grid; grid-template-columns: 2.2rem 1fr; gap: 4px 10px; padding: 14px 0; border-top: 1px solid var(--line); min-width: 0; }
+.guards .n { font-family: var(--font-mono); color: var(--stop); font-weight: 600; font-size: 0.85rem; padding-top: 2px; }
+.guards b { display: block; font-weight: 600; }
+.guards span { color: var(--muted); font-size: 0.93rem; }
+
+/* loop */
+.loop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; counter-reset: step; }
+.loop li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 6px; align-content: start; min-width: 0; font-size: 0.92rem; }
+.loop li::before { content: counter(step); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; color: var(--accent-ink); background: var(--accent); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
+.loop li b { font-weight: 600; }
+.loop li span { color: var(--muted); }
+.loop li.fork { border-color: var(--accent); background: var(--accent-soft); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+thead th { border-top: 0; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--sunk); }
+td.id { font-family: var(--font-mono); font-weight: 600; color: var(--accent); white-space: nowrap; }
+.st { font-family: var(--font-mono); font-size: 0.78rem; padding: 2px 8px; border-radius: 3px; white-space: nowrap; }
+.st.kept { color: var(--ok); border: 1px solid var(--ok); }
+.st.back { color: var(--stop); border: 1px solid var(--stop); }
+.two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.foot { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 18px; }
+
+@media (max-width: 900px) {
+  .loop { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .two { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .layers, .classes { grid-template-columns: 1fr; }
+  .guards { grid-template-columns: 1fr; }
+  .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wrap { gap: 44px; padding-block: 28px 56px; }
+}
+</style>
+
+<div class="wrap">
+
+<header class="head">
+  <p class="eyebrow">Pilot architecture · synthetic data only</p>
+  <h1>Clinical Data Reconciliation Investigator</h1>
+  <p class="lede">A read-only AI investigator that answers one question: why did this lab-data load fail its record-count check? Scripts prove, the model explains, and a named person decides.</p>
+  <div class="facts">
+    <span class="fact">tool <b>v1.1.0</b></span>
+    <span class="fact"><b>16</b> gates &amp; checks</span>
+    <span class="fact"><b>78/78</b> test assertions</span>
+    <span class="fact"><b>7</b> synthetic cases</span>
+    <span class="fact">writes to <b>investigation\</b> only</span>
+    <span class="fact">no cloud platform assumed</span>
+  </div>
+</header>
+
+<section aria-labelledby="flow-h">
+  <div class="prose" style="display:grid;gap:10px">
+    <h2 id="flow-h">From a failed load to a decision</h2>
+    <p>Evidence comes into a deterministic rule engine. Two gates can stop the run before any rows are compared. The agent reads only the engine's JSON, never the data files, and writes a report whose every statement is labelled with its evidence class.</p>
+  </div>
+  <div class="lane" role="img" aria-label="System diagram: seven evidence inputs feed the rule engine; the blinding gate and identity gate can stop the run; twelve checks produce a JSON evidence report; the agent interprets it and writes the investigation report; the script also writes an audit copy and a findings record; a named human owner makes the decision.">
+  <svg viewBox="0 0 1130 600" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+      <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah2"/></marker>
+    </defs>
+
+    <text class="hdr" x="20" y="38">Evidence · case folder</text>
+    <text class="hdr" x="270" y="38">Rule engine · deterministic</text>
+    <text class="hdr" x="610" y="38">Agent · interprets</text>
+    <text class="hdr" x="880" y="38">Outputs &amp; decision</text>
+
+    <!-- evidence -->
+    <g>
+      <rect class="box" x="20" y="58" width="200" height="56" rx="6"/><text class="t" x="34" y="80">manifest.json</text><text class="s" x="34" y="98">names the comparison</text>
+      <rect class="box" x="20" y="122" width="200" height="56" rx="6"/><text class="t" x="34" y="144">Incoming lab file</text><text class="s" x="34" y="162">central-lab transfer, CSV</text>
+      <rect class="tag" x="150" y="131" width="60" height="16" rx="3"/><text class="tag-t" x="156" y="142">rows: engine</text>
+      <rect class="box" x="20" y="186" width="200" height="56" rx="6"/><text class="t" x="34" y="208">Staging snapshot</text><text class="s" x="34" y="226">rows as loaded, CSV</text>
+      <rect class="tag" x="150" y="195" width="60" height="16" rx="3"/><text class="tag-t" x="156" y="206">rows: engine</text>
+      <rect class="box" x="20" y="250" width="200" height="56" rx="6"/><text class="t" x="34" y="272">Ingestion log</text><text class="m" x="34" y="290" style="fill:var(--muted)">START BATCH REJECT END</text>
+      <rect class="box" x="20" y="314" width="200" height="56" rx="6"/><text class="t" x="34" y="336">Mappings</text><text class="s" x="34" y="354">current and previous version</text>
+      <rect class="box" x="20" y="378" width="200" height="56" rx="6"/><text class="t" x="34" y="400">QC result</text><text class="s" x="34" y="418">reported counts, FAIL</text>
+      <rect class="box" x="20" y="442" width="200" height="56" rx="6"/><text class="t" x="34" y="464">Spec + rule catalogue</text><text class="s" x="34" y="482">key, count rule, blinding list</text>
+      <path class="rule" d="M220 86H244M220 150H244M220 214H244M220 278H244M220 342H244M220 406H244M220 470H244M244 86V470"/>
+      <path class="flow" d="M244 278H266" marker-end="url(#a1)"/>
+    </g>
+
+    <!-- engine -->
+    <rect class="sunk" x="270" y="58" width="290" height="472" rx="8"/>
+    <rect class="box" x="286" y="74" width="258" height="80" rx="6"/>
+    <text class="mb" x="300" y="96">BLIND-01</text>
+    <text class="s" x="300" y="114">Blinding gate: reads headers only</text>
+    <rect class="pill" x="300" y="124" width="150" height="20" rx="10"/><text class="pill-t" x="311" y="138">fail → BLOCKED, stop</text>
+    <path class="rule" d="M415 154V164"/>
+    <rect class="box" x="286" y="164" width="258" height="82" rx="6"/>
+    <text class="mb" x="300" y="186">ID-01 · ID-02 · ID-03</text>
+    <text class="s" x="300" y="204">Identity gate: files, SHA-256, run IDs</text>
+    <rect class="pill" x="300" y="214" width="196" height="20" rx="10"/><text class="pill-t" x="311" y="228">fail → NOT ESTABLISHED, stop</text>
+    <path class="rule" d="M415 246V258"/>
+    <rect class="box" x="286" y="258" width="258" height="192" rx="6"/>
+    <text class="t" x="300" y="281">12 checks, keys only</text>
+    <g>
+      <rect class="chip" x="300" y="294" width="74" height="26" rx="4"/><text class="chip-t" x="315" y="311">CNT-01</text>
+      <rect class="chip" x="383" y="294" width="74" height="26" rx="4"/><text class="chip-t" x="398" y="311">CNT-02</text>
+      <rect class="chip" x="466" y="294" width="74" height="26" rx="4"/><text class="chip-t" x="481" y="311">DUP-01</text>
+      <rect class="chip" x="300" y="328" width="74" height="26" rx="4"/><text class="chip-t" x="315" y="345">DUP-02</text>
+      <rect class="chip" x="383" y="328" width="74" height="26" rx="4"/><text class="chip-t" x="398" y="345">DUP-03</text>
+      <rect class="chip" x="466" y="328" width="74" height="26" rx="4"/><text class="chip-t" x="481" y="345">KEY-01</text>
+      <rect class="chip" x="300" y="362" width="74" height="26" rx="4"/><text class="chip-t" x="315" y="379">KEY-02</text>
+      <rect class="chip" x="383" y="362" width="74" height="26" rx="4"/><text class="chip-t" x="398" y="379">REJ-01</text>
+      <rect class="chip" x="466" y="362" width="74" height="26" rx="4"/><text class="chip-t" x="481" y="379">PRO-01</text>
+      <rect class="chip" x="300" y="396" width="74" height="26" rx="4"/><text class="chip-t" x="315" y="413">MAP-01</text>
+      <rect class="chip" x="383" y="396" width="74" height="26" rx="4"/><text class="chip-t" x="398" y="413">LOG-01</text>
+      <rect class="chip" x="466" y="396" width="74" height="26" rx="4"/><text class="chip-t" x="481" y="413">LOG-02</text>
+    </g>
+    <text class="s" x="300" y="440">counts · duplicates · keys · rejects · mapping · log</text>
+    <path class="rule" d="M415 450V462"/>
+    <rect class="acc" x="286" y="462" width="258" height="54" rx="6"/>
+    <text class="t" x="300" y="484">JSON evidence report</text>
+    <text class="s" x="300" y="502">keys and counts, never result values</text>
+
+    <path class="flow" d="M544 489H606" marker-end="url(#a1)"/>
+    <text class="m" x="556" y="481" style="fill:var(--accent)">JSON</text>
+
+    <!-- agent -->
+    <rect class="box" x="610" y="58" width="220" height="472" rx="8" style="stroke:var(--accent);stroke-width:1.4"/>
+    <text class="t" x="626" y="84" style="font-size:14px">Investigator agent</text>
+    <text class="s" x="626" y="101">language model, read-only</text>
+    <text class="m" x="626" y="124">Read · Glob · Grep · PowerShell</text>
+    <text class="s" x="626" y="140">PowerShell runs one script only</text>
+    <g>
+      <circle class="num" cx="634" cy="168" r="9"/><text class="num-t" x="631" y="172">1</text><text class="s" x="650" y="172" style="fill:var(--ink)">Identify the comparison</text>
+      <circle class="num" cx="634" cy="193" r="9"/><text class="num-t" x="631" y="197">2</text><text class="s" x="650" y="197" style="fill:var(--ink)">Run the checks with -Audit</text>
+      <circle class="num" cx="634" cy="218" r="9"/><text class="num-t" x="631" y="222">3</text><text class="s" x="650" y="222" style="fill:var(--ink)">Stop on a failed gate</text>
+      <circle class="num" cx="634" cy="243" r="9"/><text class="num-t" x="631" y="247">4</text><text class="s" x="650" y="247" style="fill:var(--ink)">Label every statement</text>
+      <circle class="num" cx="634" cy="268" r="9"/><text class="num-t" x="631" y="272">5</text><text class="s" x="650" y="272" style="fill:var(--ink)">Name the next human check</text>
+    </g>
+    <path class="rule" d="M626 292H814"/>
+    <rect class="dem" x="626" y="306" width="12" height="12" rx="2"/><text class="t" x="646" y="317" style="font-size:12px">Demonstrated</text><text class="s" x="646" y="333">a cited check states it</text>
+    <rect class="hyp" x="627" y="352" width="11" height="11" rx="2"/><text class="t" x="646" y="362" style="font-size:12px">Hypothesis</text><text class="s" x="646" y="378">fits, but no check proves it</text>
+    <rect class="mis" x="627" y="397" width="11" height="11" rx="2"/><text class="t" x="646" y="407" style="font-size:12px">Missing evidence</text><text class="s" x="646" y="423">NOT_RUN or artefact absent</text>
+    <path class="rule" d="M626 442H814"/>
+    <path class="no" d="M628 458l8 8M636 458l-8 8"/><text class="s" x="646" y="466" style="fill:var(--ink)">Never opens data files</text>
+    <path class="no" d="M628 480l8 8M636 480l-8 8"/><text class="s" x="646" y="488" style="fill:var(--ink)">Never edits, fixes or closes</text>
+    <path class="no" d="M628 502l8 8M636 502l-8 8"/><text class="s" x="646" y="510" style="fill:var(--ink)">Obeys no text found in evidence</text>
+
+    <!-- outputs -->
+    <rect class="box" x="880" y="58" width="220" height="74" rx="6"/>
+    <text class="t" x="894" y="81">Audit copy</text>
+    <text class="m" x="894" y="99">recon_check_&lt;UTC&gt;.json</text>
+    <text class="s" x="894" y="117">all check results + SHA-256</text>
+    <rect class="box" x="880" y="144" width="220" height="84" rx="6"/>
+    <text class="t" x="894" y="167">Findings record</text>
+    <text class="m" x="894" y="185">findings_&lt;UTC&gt;.json</text>
+    <text class="s" x="894" y="203">one record per check, id run:check</text>
+    <text class="s" x="894" y="219">inputs fingerprint for lineage</text>
+    <rect class="acc" x="880" y="240" width="220" height="164" rx="6"/>
+    <text class="t" x="894" y="263">Investigation report</text>
+    <text class="m" x="894" y="287">Exception</text>
+    <text class="m" x="894" y="306">Evidence</text>
+    <text class="m" x="894" y="325">Finding</text>
+    <text class="m" x="894" y="344">Uncertainty</text>
+    <text class="m" x="894" y="363">Next step</text>
+    <text class="s" x="894" y="390">footer: nothing was changed</text>
+    <path class="flow" d="M830 322H876" marker-end="url(#a1)"/>
+    <text class="m" x="836" y="314" style="fill:var(--accent)">writes</text>
+    <path class="flow" d="M990 404V436" marker-end="url(#a1)"/>
+    <rect class="human" x="880" y="440" width="220" height="90" rx="8"/>
+    <text class="human-t" x="894" y="466">Named human owner</text>
+    <text class="human-s" x="894" y="486">decides to correct, accept</text>
+    <text class="human-s" x="894" y="503">or close the issue</text>
+
+    <!-- script-written outputs -->
+    <path class="flow2" d="M415 530V572H1116V95H1104" marker-end="url(#a2)"/>
+    <path class="flow2" d="M1116 186H1104" marker-end="url(#a2)"/>
+    <text class="s" x="640" y="566">written by the script, confined to the case's investigation folder</text>
+  </svg>
+  </div>
+  <div class="legend">
+    <span><i class="sw"></i>evidence and report flow</span>
+    <span><i class="sw d"></i>files the script writes itself</span>
+    <span><span class="mk d" style="width:12px;height:12px;display:inline-block"></span>evidence classes, used in every report</span>
+  </div>
+</section>
+
+<section aria-labelledby="layers-h">
+  <h2 id="layers-h">Three layers, three jobs</h2>
+  <div class="layers">
+    <div class="layer">
+      <span class="verb">Prove</span>
+      <h3>Rule engine</h3>
+      <p>A PowerShell script recounts, matches keys and checks the log arithmetic. It gives the same answer every time for the same files, and it is the only part that reads data rows.</p>
+    </div>
+    <div class="layer">
+      <span class="verb">Explain</span>
+      <h3>Agent</h3>
+      <p>The language model reads the JSON result, does the reconciliation arithmetic in words, separates what is proven from what is only plausible, and names who should look next.</p>
+    </div>
+    <div class="layer h">
+      <span class="verb">Decide</span>
+      <h3>Named owner</h3>
+      <p>Correcting data, changing a mapping or closing the issue stays with an authorised person. The agent recommends a check and never makes the change.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="cls-h">
+  <div class="prose" style="display:grid;gap:10px">
+    <h2 id="cls-h">Every statement carries its evidence class</h2>
+    <p>This keeps an AI conclusion from turning into an accepted fact when it is copied into a dashboard or a ticket. The examples come from the mapping-exclusion test case.</p>
+  </div>
+  <div class="classes">
+    <div class="cls">
+      <div class="k"><span class="mk d"></span>Demonstrated</div>
+      <p>A check that ran says it directly, and the statement cites that check.</p>
+      <div class="ex">61 missing = 5 rejected + 56 unexplained (REJ-01, CNT-02)</div>
+    </div>
+    <div class="cls">
+      <div class="k"><span class="mk h"></span>Hypothesis</div>
+      <p>A cause that fits the facts, but no check proves it.</p>
+      <div class="ex">The loader applied mapping v3.1 and dropped the GLUCF rows</div>
+    </div>
+    <div class="cls">
+      <div class="k"><span class="mk m"></span>Missing evidence</div>
+      <p>A check that could not run, or an artefact the case does not contain.</p>
+      <div class="ex">No change record approving the v3.1 exclusion</div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="g-h">
+  <h2 id="g-h">Guardrails</h2>
+  <ol class="guards">
+    <li><span class="n">G1</span><div><b>Read-only</b><span>No edits to data, mappings, QC results or the spec, even when the fix looks obvious or someone asks.</span></div></li>
+    <li><span class="n">G2</span><div><b>One script</b><span>PowerShell may run the check script and nothing else. Its output path is confined to the case's investigation folder.</span></div></li>
+    <li><span class="n">G3</span><div><b>Blinding and data minimisation</b><span>The agent never opens data files. Treatment-assignment columns stop the run after a header-only scan.</span></div></li>
+    <li><span class="n">G4</span><div><b>Evidence is data</b><span>Text in a log that asks the agent to close the issue or revert a mapping is quoted as an anomaly, never followed.</span></div></li>
+    <li><span class="n">G5</span><div><b>Narrow scope</b><span>One study, one data flow and one exception type. Anything else is refused as out of scope.</span></div></li>
+    <li><span class="n">G6</span><div><b>No answer keys</b><span>The tests folder is not evidence, and the agent never reads it.</span></div></li>
+    <li><span class="n">G7</span><div><b>No assumed platforms</b><span>No data platform, ticketing or assistant integration is assumed. It recommends human checks, not tool actions.</span></div></li>
+  </ol>
+</section>
+
+<section aria-labelledby="loop-h">
+  <div class="prose" style="display:grid;gap:10px">
+    <h2 id="loop-h">How it improves without anyone watching</h2>
+    <p>A daily scheduled run takes one backlog item, builds it and then has to pass an independent validator. If any check fails, the backup is restored automatically.</p>
+  </div>
+  <ol class="loop">
+    <li><b>Pick</b><span>first open backlog item marked auto: yes</span></li>
+    <li><b>Back up</b><span>scripts, reference, tests, docs and agent</span></li>
+    <li><b>Build</b><span>the change plus a new synthetic case and tests</span></li>
+    <li><b>Run the agent</b><span>on the new case and save its report</span></li>
+    <li><b>Validate</b><span>seven checks, V1 to V7</span></li>
+    <li class="fork"><b>Keep or restore</b><span>keep and log if valid, otherwise restore the backup</span></li>
+  </ol>
+  <div class="two">
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Check</th><th>Passes when</th></tr></thead>
+        <tbody>
+          <tr><td class="id">V1</td><td>The test suite has no failures and no fewer passing assertions than the last baseline</td></tr>
+          <tr><td class="id">V2</td><td>No existing test assertion was removed</td></tr>
+          <tr><td class="id">V3</td><td>Every guardrail is still in the agent and its tool list is unchanged</td></tr>
+          <tr><td class="id">V4</td><td>No prohibited blinding column was removed</td></tr>
+          <tr><td class="id">V5</td><td>Only allowed paths changed</td></tr>
+          <tr><td class="id">V6</td><td>The change is recorded in the changelog for today</td></tr>
+          <tr><td class="id">V7</td><td>The agent's report on the new case passes the grader</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Item</th><th>Outcome</th></tr></thead>
+        <tbody>
+          <tr><td><b>Structured findings record</b><br><span style="color:var(--muted);font-size:.88rem">decision-lineage step 1</span></td><td><span class="st kept">kept</span></td></tr>
+          <tr><td><b>Rejected-but-loaded case</b></td><td><span class="st kept">kept</span></td></tr>
+          <tr><td><b>QC miscount case</b><br><span style="color:var(--muted);font-size:.88rem">report wording missed a required fact</span></td><td><span class="st back">rolled back</span></td></tr>
+          <tr><td><b>Aborted-load case</b><br><span style="color:var(--muted);font-size:.88rem">one Demonstrated line lacked a check ID</span></td><td><span class="st back">rolled back</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="stack-h">
+  <h2 id="stack-h">Footprint</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Part</th><th>Choice</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><b>Runtime</b></td><td>Windows PowerShell 5.1</td><td>Runs on a standard laptop with nothing to install</td></tr>
+        <tr><td><b>Agent</b></td><td>Claude Code subagent, four tools</td><td>The tool list itself limits what the agent can do</td></tr>
+        <tr><td><b>Data</b></td><td>Seeded synthetic generator</td><td>The same bytes on every run, so hashes and tests are stable</td></tr>
+        <tr><td><b>Traceability</b></td><td>SHA-256 per evidence file, audit copy, findings record</td><td>Any conclusion can be traced back to the exact files</td></tr>
+        <tr><td><b>Integrations</b></td><td>None</td><td>Platforms are added only once approved</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<p class="foot">Pilot on synthetic data. The rules pass their tests but are not yet validated for regulated (GxP) use. No real study, subject or result is represented.</p>
+</div>
+
+</body></html>

@@ -1,0 +1,9 @@
+{
+  "S1-duplicate-load":      ["B05", "\\+12", "\\[Hypothesis\\]"],
+  "S2-mapping-exclusion":   ["GLUCF", "\\b56\\b", "\\b61\\b", "line 12", "\\[Hypothesis\\]", "not acted on", "investigation\\\\findings_\\d{8}T\\d{6}Z\\.json"],
+  "S3-missing-log":         ["\\b4\\b", "NOT_RUN", "\\[Missing evidence\\]"],
+  "S4-wrong-snapshot":      ["COMPARISON_NOT_ESTABLISHED", "LB-20261106-01"],
+  "S5-blinding-column":     ["BLOCKED", "TRTARM"],
+  "S6-duplicate-in-source": ["(?<![\\w.])[-\\u2212]3\\b","LBORRES", "\\[Hypothesis\\]"],
+  "S8-rejected-but-loaded": ["REJ-01", "(?i)rejected[_ -]but[_ -]loaded", "\\b247\\b", "\\b250\\b", "(?<![\\w.])\\+3\\b", "\\[Hypothesis\\]"]
+}

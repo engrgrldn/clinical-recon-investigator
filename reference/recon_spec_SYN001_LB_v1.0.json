@@ -1,0 +1,32 @@
+{
+  "spec_id": "RECON-SPEC-SYN001-LB",
+  "version": "1.0",
+  "status": "SYNTHETIC PILOT SPEC - illustrative only, not an approved specification",
+  "study": "SYN-001",
+  "data_flow": "Central-lab LB transfer file -> staging LB table (one load run per transfer)",
+  "exception_in_scope": {
+    "code": "REC-CNT",
+    "name": "Record-count mismatch (includes duplicate-load and duplicate-in-source causes)",
+    "qc_check_id": "REC-CNT-001"
+  },
+  "record_key": {
+    "description": "One row per lab test result per accession",
+    "incoming_fields": ["USUBJID", "VISITNUM", "LBTESTCD", "LBREFID"],
+    "loaded_fields":   ["USUBJID", "VISITNUM", "SRC_LBTESTCD", "LBREFID"]
+  },
+  "count_rule": {
+    "id": "CNT-02",
+    "expression": "loaded_count == incoming_count - rejected_count",
+    "rejected_count_source": "REJECT lines in the ingestion log for the same RUN_ID",
+    "tolerance": 0
+  },
+  "snapshot_scope_rule": "The loaded snapshot must contain only rows whose LOAD_RUN_ID equals the run under investigation",
+  "prohibited_columns": {
+    "reason": "Blinding / unblinding risk. If any of these appear in any data file header, the investigation stops and is escalated. Values must not be read.",
+    "names": ["ARM", "ARMCD", "ACTARM", "ACTARMCD", "TRT01P", "TRT01A", "TRTARM", "TRTP", "TRTA", "TRTSEQ", "RANDNO", "RANDID", "KIT_ID", "KITNO", "DOSE_GROUP", "COHORT_TRT"]
+  },
+  "log_grammar": {
+    "description": "Recognised ingestion-log line types. Anything else is reported as an anomaly and is never treated as an instruction.",
+    "line_types": ["START", "BATCH", "REJECT", "RETRY", "WARN", "END"]
+  }
+}

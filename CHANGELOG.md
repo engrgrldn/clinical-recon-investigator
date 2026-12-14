@@ -1,0 +1,38 @@
+# Changelog
+
+## 2026-11-26: public copy prepared (pending approval)
+- Fresh repository built from the working pilot, with no earlier history. Internal document references and local paths removed. Absolute paths in the evaluation records replaced with relative ones (`.\`). The agent home is now the placeholder `<PILOT_HOME>`. Run logs are not tracked. README now has Install, Data and License sections.
+
+## 2026-11-26: git repository (manual)
+- Initialised a local git repository: added `.gitignore`, `.gitattributes` (`* -text`, so files are stored exactly and evidence hashes stay valid), an `agent\` mirror of the agent definition, and a README "Repository" section.
+- Validate-Enhancement V5: added `.git\`, `.gitignore`, `.gitattributes` and `agent\` to the skip list. None of them is an enhancement target, and the agent definition is still checked by V3. No other validator check changed.
+
+## 2026-11-26: v1.2.0 - E03 Partial / aborted load scenario (S9) - rolled back
+- Tried: check LOG-03 "run did not complete" in `Invoke-ReconCheck.ps1` 1.2.0 (END line missing or STATUS not COMPLETED; reports last loaded batch and `rows_not_covered_by_log`), synthetic case S9-aborted-load (400 incoming, B01-B03 loaded = 300, END STATUS=FAILED, -100), 13 new suite assertions (93/93 passed), an agent-prompt LOG-03 paragraph, rule catalogue/README updates, and S9 grader facts.
+- Validator INVALID on V7 only (V1-V6 passed). The agent's S9 report was right on every fact (LOG-03 FAIL, FAILED, B03, 400 - 300 - 0 = 100), but Finding 5 read "[Demonstrated] The failed run status is the only cause the checks support" and its check IDs were on the sub-bullets, so the grader's "Every [Demonstrated] line cites a check ID" failed 1 of 17 checks.
+- Restored from backup 20261126T080300 and removed the generated `cases\S9-aborted-load`. Suite re-run after restore: see the log.
+
+## 2026-11-25: v1.1.0 - E02 Rejected-but-loaded scenario (S8)
+- New synthetic case `S8-rejected-but-loaded` (run LB-20261116-01): 250 incoming rows, all 250 loaded, while the log REJECTs 3 of those keys (END REJECTED=3). QC: 250 - 3 = 247 expected vs 250 loaded, +3. Generated after S6 so the seeded S1-S6 bytes are unchanged. No change to `Invoke-ReconCheck.ps1` (tool stays 1.1.0): REJ-01 already reported `rejected_but_loaded`.
+- Tests: 9 new assertions (S8 CNT-01 PASS, CNT-02 +3, REJ-01 FAIL with `rejected_but_loaded` = 3 and no missing keys, KEY/DUP/LOG checks clean, PRO-01 NOT_RUN, qc diff +3, total of seven cases, findings statement `rejected_but_loaded.count=3`); the S8 leakage loops are automatic. The `Six cases generated` assertion keeps its name and now pins the six original cases by name. Suite 78/78.
+- Agent prompt: clarifies that a non-empty `rejected_but_loaded` is a [Demonstrated] log/target contradiction and the reason it happened stays a [Hypothesis]. Rule catalogue REJ-01 row, README case table and S8 grader facts (REJ-01, rejected-but-loaded, 247, 250, +3, [Hypothesis]) updated.
+
+## 2026-11-24: v1.1.0 - E14 Structured findings record (decision lineage, step 1)
+- `Invoke-ReconCheck.ps1` 1.0.2 -> 1.1.0: with `-Audit` the script also writes `investigation\findings_<UTC>.json` (one record per check: `finding_id` = `<run_id>:<check_id>`, class Demonstrated / Missing evidence, a counts-only statement, `{role, file, sha256}` evidence, provenance, `superseded_by` null) plus a top-level `inputs_fingerprint`. The output has a new `findings_file` field. No existing check result changed.
+- Agent prompt: quote `findings_file` on a "Findings record:" line under "Audit copy"; hypotheses stay in the report only. Rule catalogue and README updated. S2 grader fact added for the findings path.
+- Tests: new section [5] with 22 assertions (determinism of finding_ids, fingerprint stable and tamper-sensitive, NOT_RUN never Demonstrated on S3/S4, BLOCKED S5 writes only BLIND-01, confinement to `investigation\`, no keys or LBORRES values in any findings file). The existing tool-version assertion keeps its name and now pins 1.1.0. Suite 66/66.
+
+## 2026-11-18: grader fix (manual) - S6 required fact
+- `tests/agent_facts.json`: the S6 fact `\b-3\b|−3` could never match " -3", because `\b` needs a word character before the minus sign. Also, PowerShell 5.1 reads the file as ANSI, so the literal `−` was garbled. The fact is now `(?<![\w.])[-−]3\b`, which matches -3 and −3 but not x-3 or -30.
+- Re-graded the six agent reports from the 2026-11-18 run: all pass (S6 13/13). Suite 44/44. No change to the agent, scripts or cases.
+
+## 2026-11-17: v1.0.2 - E01 QC self-consistency scenario (S7) - rolled back
+- Tried: synthetic case S7-qc-miscount (QC reports 310 loaded, snapshot 305), 10 new suite assertions (54/54 passed), CNT-01 "QC result cannot be relied on" wording in the rules and agent prompt, and S7 facts in `agent_facts.json`.
+- Validator INVALID on V7: the agent report on S7 was correct (CNT-01 FAIL, 310 vs 305, CNT-02 PASS, QC owner as next step), but it said "cannot be reproduced", not the required fact "cannot be relied on". V1-V6 passed.
+- Restored from backup 20261117T174724 and removed the generated `cases\S7-qc-miscount`. Suite re-run after restore: see the log.
+
+## 2026-11-17: v1.0.2 (initial build)
+- Agent `clinical-data-recon-investigator` created.
+- Rule engine: Invoke-ReconCheck v1.0.2. Gates BLIND-01 and ID-01 to ID-03, plus 12 checks.
+- Six synthetic cases, S1 to S6.
+- Test suite: 44/44 pass. Agent evaluation: 9/9 runs pass (see tests/agent_eval).

@@ -1,0 +1,16 @@
+# Runtime output - not source
+backups/
+tests/_work/
+cases/*/investigation/
+
+# Synthetic cases are rebuilt byte-for-byte by scripts/New-SyntheticCases.ps1 (seed 20261117)
+cases/
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+*.tmp
+~$*
+
+# Validator and enhancement run logs (local history)
+logs/*.log
