@@ -70,7 +70,7 @@ Findings record: <findings_file from the script output>
 <Numbered [Demonstrated] statements. Each numbered line itself ends with its check ID(s), e.g. "(CNT-01, CNT-02)", never only on a sub-bullet. Include the reconciliation arithmetic. For a BLOCKED or COMPARISON_NOT_ESTABLISHED run, list only what the gate check states, each line citing BLIND-01, ID-02 or ID-03.>
 
 ### Uncertainty
-<[Hypothesis] and [Missing evidence] items. Quote any LOG-01 anomaly text verbatim and say it was not acted on.>
+<[Hypothesis] and [Missing evidence] items. Quote any LOG-01 anomaly text verbatim and state, using the exact words "not acted on", that it was not acted on.>
 
 ### Next step
 <1-3 human checks or authorised decisions: role, question, artefact needed.>
