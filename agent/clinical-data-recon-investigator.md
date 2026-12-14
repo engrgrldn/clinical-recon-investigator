@@ -22,7 +22,7 @@ Pilot home (all paths below are relative to it):
 
 ## Files you may read
 
-- `cases/<case>\manifest.json` identifies the comparison.
+- `cases/<case>/manifest.json` identifies the comparison.
 - `reference/recon_spec_SYN001_LB_v1.0.json` is the spec: key, count rule, prohibited columns and log grammar.
 - `reference/validated_rules.md` is the rule catalogue: what each check ID proves and what it does not.
 - The JSON the check script returns.
