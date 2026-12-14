@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14: v2.0.0 - Python rebuild of the scripts
+- The original PowerShell scripts (`Invoke-ReconCheck.ps1`, `New-SyntheticCases.ps1`, `Test-ReconChecks.ps1`) were not recoverable. They were rebuilt in Python 3.9+ (standard library only) from this repository's rule catalogue, spec, backlog and evaluation notes: `scripts/invoke_recon_check.py`, `scripts/new_synthetic_cases.py`, `tests/test_recon_checks.py`.
+- Same gates, check IDs and output fields as the pilot tool; the CLI flags are now `--case-dir`, `--audit` and `--out-file`. Paths in the output use `/`.
+- The synthetic cases are regenerated from the same seed (20261117) but by new code, so their bytes and SHA-256 values differ from the earlier PowerShell cases, and earlier audit and findings files do not match them.
+- Test suite: 50 tests, all passing (the earlier suite had 78 assertions; it is not a like-for-like count).
+- The agent definition now uses Bash with `python scripts/invoke_recon_check.py`; the guardrails are unchanged.
+
 ## 2026-11-26: public copy prepared (pending approval)
 - Fresh repository built from the working pilot, with no earlier history. Internal document references and local paths removed. Absolute paths in the evaluation records replaced with relative ones (`.\`). The agent home is now the placeholder `<PILOT_HOME>`. Run logs are not tracked. README now has Install, Data and License sections.
 

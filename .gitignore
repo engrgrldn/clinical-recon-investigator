@@ -3,7 +3,7 @@ backups/
 tests/_work/
 cases/*/investigation/
 
-# Synthetic cases are rebuilt byte-for-byte by scripts/New-SyntheticCases.ps1 (seed 20261117)
+# Synthetic cases are rebuilt byte-for-byte by scripts/new_synthetic_cases.py (seed 20261117)
 cases/
 
 # OS / editor noise
@@ -14,3 +14,7 @@ desktop.ini
 
 # Validator and enhancement run logs (local history)
 logs/*.log
+
+# Python
+__pycache__/
+*.pyc

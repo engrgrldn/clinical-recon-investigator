@@ -1,8 +1,8 @@
 # Reconciliation rule catalogue: REC-CNT (record-count mismatch)
 
-Spec: `RECON-SPEC-SYN001-LB` v1.0 (synthetic pilot). Tool: `scripts/Invoke-ReconCheck.ps1` v1.1.0. In 1.0.1 the script added the `qc_result` summary to its output. In 1.0.2 it added the `-Audit` switch and the `audit_copy` field. In 1.1.0 `-Audit` also writes the structured findings record (`findings_file`, see below). The rules themselves have not changed since 1.0.0.
+Spec: `RECON-SPEC-SYN001-LB` v1.0 (synthetic pilot). Tool: `scripts/invoke_recon_check.py` v2.0.0, a Python port of the earlier PowerShell pilot tool. The rules and check IDs are unchanged from the pilot; the port was rebuilt from this catalogue, so it is new code and not a byte-for-byte copy of the original.
 
-**Status: these rules are pilot rules. Their tests pass against synthetic cases (`scripts/Test-ReconChecks.ps1`). They are not yet validated under GxP / CSV.** Treat results as "deterministic pilot evidence", not as validated system output, until the quality and validation assessment is done.
+**Status: these rules are pilot rules. Their tests pass against synthetic cases (`tests/test_recon_checks.py`). They are not yet validated under GxP / CSV.** Treat results as "deterministic pilot evidence", not as validated system output, until the quality and validation assessment is done.
 
 Each check returns `PASS`, `FAIL`, `INFO` (descriptive) or `NOT_RUN` (missing evidence or blocked by a gate).
 
@@ -40,7 +40,7 @@ Each check returns `PASS`, `FAIL`, `INFO` (descriptive) or `NOT_RUN` (missing ev
 
 ## Structured findings record (v1.1.0, decision lineage step 1)
 
-With `-Audit`, the script writes `investigation\findings_<UTC>.json` next to the audit copy and reports its path in `findings_file`. The script generates it from the check results; the model never writes it.
+With `--audit`, the script writes `investigation/findings_<UTC>.json` next to the audit copy and reports its path in `findings_file`. The script generates it from the check results; the model never writes it.
 
 | Field | Content |
 |---|---|

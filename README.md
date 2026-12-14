@@ -13,14 +13,14 @@ It answers *"Why did this incoming lab-data load fail its reconciliation check?"
 
 | Path | What it is |
 |---|---|
-| `~/.claude/agents/clinical-data-recon-investigator.md` | The agent definition: prompt, guardrails, workflow and output format. Tools: Read, Glob, Grep, PowerShell. |
-| `scripts/Invoke-ReconCheck.ps1` | Deterministic, read-only rule engine. Prints a JSON evidence report with keys only, never result values. |
+| `~/.claude/agents/clinical-data-recon-investigator.md` | The agent definition: prompt, guardrails, workflow and output format. Tools: Read, Glob, Grep, Bash. |
+| `scripts/invoke_recon_check.py` | Deterministic, read-only rule engine (Python 3.9+, standard library only). Prints a JSON evidence report with keys only, never result values. |
 | `reference/recon_spec_SYN001_LB_v1.0.json` | Illustrative spec: record key, count rule, prohibited (blinding) columns and log grammar. |
 | `reference/validated_rules.md` | Rule catalogue: what each check ID proves and what it does not. |
-| `scripts/New-SyntheticCases.ps1` | Regenerates the seven synthetic cases (S1-S6, S8). Seeded and byte-identical on every run. |
-| `tests/Test-ReconChecks.ps1` | Validation suite for the rule engine. 78 assertions, all passing on tool v1.1.0. |
+| `scripts/new_synthetic_cases.py` | Regenerates the seven synthetic cases (S1-S6, S8). Seeded and byte-identical on every run. |
+| `tests/test_recon_checks.py` | Validation suite for the rule engine and generator (`unittest`). 50 tests, all passing on tool v2.0.0. |
 | `tests/agent_eval/` | Graded test-runs of the agent: its outputs plus the grading. |
-| `cases/<case>/investigation/` | The only place the tool writes. With `-Audit` it holds the audit copy of each check run and a script-generated findings record (`findings_<UTC>.json`: one record per check, keys and counts only, with an inputs fingerprint). |
+| `cases/<case>/investigation/` | The only place the tool writes. With `--audit` it holds the audit copy of each check run and a script-generated findings record (`findings_<UTC>.json`: one record per check, keys and counts only, with an inputs fingerprint). |
 
 ## Synthetic cases
 
@@ -36,11 +36,13 @@ It answers *"Why did this incoming lab-data load fail its reconciliation check?"
 
 ## Run
 
-```powershell
-# rebuild data + validate rule engine
-powershell -ExecutionPolicy Bypass -File .\tests\Test-ReconChecks.ps1
-# one case, by hand
-powershell -ExecutionPolicy Bypass -File .\scripts\Invoke-ReconCheck.ps1 -CaseDir .\cases\S1-duplicate-load
+```bash
+# rebuild the synthetic cases (seeded, byte-identical every time)
+python scripts/new_synthetic_cases.py --out cases
+# validate the rule engine and the generator
+python -m unittest discover -s tests -v
+# one case, by hand (add --audit to write the audit copy and findings record)
+python scripts/invoke_recon_check.py --case-dir cases/S1-duplicate-load
 ```
 
 To use the agent in Claude Code, start a **new** session (agents load at session start) and ask:
@@ -56,17 +58,17 @@ These are the prerequisites for any real use, and they are still open:
 - Study-level access and blinding restrictions. The prohibited-column list is a placeholder for the study's own list.
 - The quality, validation and GxP assessment. The rule tests pass on synthetic data, but this is **not** a CSV-validated system.
 
-Known limits: PowerShell 5.1 and in-memory CSVs, sized for pilot volumes. Single-file runs. Key-only comparison, with no value-level reconciliation. The agent's read-only behaviour rests on its instructions plus the confinement inside the script. Before any real data, add a tool-level control, such as a PreToolUse hook that allows only `Invoke-ReconCheck.ps1`.
+Known limits: in-memory CSVs, sized for pilot volumes. Single-file runs. Key-only comparison, with no value-level reconciliation. The agent's read-only behaviour rests on its instructions plus the confinement inside the script. Before any real data, add a tool-level control, such as a PreToolUse hook that allows only `scripts/invoke_recon_check.py`.
 
 
 ## Install
 
 1. Clone this repository and note its absolute path.
 2. Copy `agent/clinical-data-recon-investigator.md` to `~/.claude/agents/`, and replace `<PILOT_HOME>` in it with that path.
-3. Build the synthetic cases and run the tests: `powershell -ExecutionPolicy Bypass -File .\tests\Test-ReconChecks.ps1`.
+3. Build the synthetic cases and run the tests: `python scripts/new_synthetic_cases.py --out cases` then `python -m unittest discover -s tests`.
 4. Start a new Claude Code session from the repository folder. Agents load when a session starts.
 
-`cases/` is not tracked. `scripts\New-SyntheticCases.ps1` rebuilds it identically, because it uses a fixed seed. Every file is stored exactly as it is, with no line-ending changes (`.gitattributes`), so the SHA-256 evidence hashes stay valid.
+`cases/` is not tracked. `scripts/new_synthetic_cases.py` rebuilds it identically, because it uses a fixed seed. Every file is stored exactly as it is, with no line-ending changes (`.gitattributes`), so the SHA-256 evidence hashes stay valid.
 
 ## Data
 
