@@ -119,14 +119,22 @@ def run(case_dir, spec_path, now):
     paths = {"spec": Path(spec_path)}
     for role, name in manifest["files"].items():
         paths[role] = case_dir / name
+    # Data files are not even hashed until the blinding gate has passed: before that
+    # only the header line of a data file is ever read. The spec is not a data file.
     evidence = []
     for role in ROLES:
         p = paths.get(role)
         present = bool(p and p.is_file())
         evidence.append({"role": role, "file": p.name if p else None,
-                         "sha256": sha256_file(p) if present else None, "present": present})
+                         "sha256": sha256_file(p) if present and role == "spec" else None,
+                         "present": present})
     ev = {e["role"]: e for e in evidence}
     have = {r: ev[r]["present"] for r in ROLES}
+
+    def hash_data_files():
+        for role in ROLES:
+            if have[role] and role != "spec":
+                ev[role]["sha256"] = sha256_file(paths[role])
 
     out = OrderedDict()
     out["tool"] = "invoke_recon_check.py"
@@ -170,6 +178,7 @@ def run(case_dir, spec_path, now):
                         "PASS", {"prohibited_columns_found": 0}, {},
                         "Only headers were read.",
                         ["incoming", "snapshot", "mapping_current", "mapping_previous"]))
+    hash_data_files()
 
     # --- ID-01: evidence present
     core_missing = [r for r in ("incoming", "snapshot", "qc_result") if not have[r]]
@@ -487,7 +496,7 @@ def run(case_dir, spec_path, now):
 
 # ---------------------------------------------------------------- findings
 def build_findings(out, stamp, audit_rel):
-    present_hashes = sorted(e["sha256"] for e in out["evidence_files"] if e["present"])
+    present_hashes = sorted(e["sha256"] for e in out["evidence_files"] if e["sha256"])
     seed = "\n".join(present_hashes) + f"\n{out['spec_id']}/{out['spec_version']}\n{out['tool_version']}"
     fingerprint = hashlib.sha256(seed.encode("utf-8")).hexdigest()
     by_role = {e["role"]: e for e in out["evidence_files"]}
@@ -506,7 +515,7 @@ def build_findings(out, stamp, audit_rel):
             "class": "Missing evidence" if c["status"] == "NOT_RUN" else "Demonstrated",
             "statement": statement,
             "evidence": [{"role": r, "file": by_role[r]["file"], "sha256": by_role[r]["sha256"]}
-                         for r in c["uses"] if r in by_role and by_role[r]["present"]],
+                         for r in c["uses"] if r in by_role and by_role[r]["sha256"]],
             "spec_id": out["spec_id"], "spec_version": out["spec_version"],
             "tool_version": out["tool_version"], "executed_utc": out["executed_utc"],
             "audit_copy": audit_rel, "superseded_by": None,
