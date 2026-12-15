@@ -3,11 +3,11 @@
 
 Rules
   COVERAGE   every case directory has exactly one row in marts.fct_reconciliation
-  DRIFT      the headline results of each synthetic case match pipeline/expected_outcomes.json
+  DRIFT      the headline results of each synthetic case match clinical_recon/expected_outcomes.json
   FRESHNESS  the raw load is not older than --max-age-hours
 Exit code 1 if any alert has severity ERROR.
 
-Usage: python -m pipeline.monitor --cases-dir cases --db warehouse/recon.duckdb
+Usage: python -m clinical_recon.monitor --cases-dir cases --db warehouse/recon.duckdb
 """
 import argparse
 import datetime as dt

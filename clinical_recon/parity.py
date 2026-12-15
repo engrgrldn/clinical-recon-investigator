@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Cross-check: the SQL marts (fct_reconciliation) must agree with the Python rule engine.
+"""Cross-check: the SQL marts (or the PySpark job) must agree with the Python rule engine.
 
 Two independent implementations of the same rule catalogue (reference/validated_rules.md):
   * scripts/invoke_recon_check.py  - reads the evidence files directly
   * dbt_recon marts                - SQL over the loaded warehouse
 Any disagreement on a gate, check status or count is a defect in one of them. Exit code 1 on any.
 
-Usage: python -m pipeline.parity --cases-dir cases --db warehouse/recon.duckdb
+Usage: python -m clinical_recon.parity --cases-dir cases --db warehouse/recon.duckdb [--backend spark]
 """
 import argparse
 import json
@@ -16,7 +16,8 @@ from pathlib import Path
 
 import duckdb
 
-ENGINE = Path("scripts/invoke_recon_check.py")
+from clinical_recon import settings
+
 
 # (engine check id, engine counts key or None for the status, fct_reconciliation column)
 COMPARE = [
@@ -48,7 +49,7 @@ GATES = [("ID-01", "id01_status"), ("ID-02", "id02_status"), ("ID-03", "id03_sta
 
 
 def run_engine(case_dir):
-    p = subprocess.run([sys.executable, "-I", str(ENGINE), "--case-dir", str(case_dir)],
+    p = subprocess.run([sys.executable, "-I", str(settings.engine_script()), "--case-dir", str(case_dir)],
                        capture_output=True, text=True)
     if p.returncode != 0:
         raise RuntimeError(f"engine failed on {case_dir}: {p.stderr.strip()[:300]}")
@@ -81,28 +82,40 @@ def compare_case(engine_out, row):
     return bad
 
 
+def rows_duckdb(db):
+    con = duckdb.connect(db, read_only=True)
+    try:
+        cur = con.execute("select * from marts.fct_reconciliation order by case_id")
+        cols = [d[0] for d in cur.description]
+        return {r[0]: dict(zip(cols, r)) for r in cur.fetchall()}
+    finally:
+        con.close()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cases-dir", default="cases")
     ap.add_argument("--db", default="warehouse/recon.duckdb")
+    ap.add_argument("--backend", choices=["duckdb", "spark"], default="duckdb",
+                    help="duckdb: compare the dbt marts in --db. spark: run the PySpark job and compare it")
     a = ap.parse_args(argv)
-    con = duckdb.connect(a.db, read_only=True)
-    cur = con.execute("select * from marts.fct_reconciliation order by case_id")
-    cols = [d[0] for d in cur.description]
-    rows = {r[0]: dict(zip(cols, r)) for r in cur.fetchall()}
-    con.close()
+    if a.backend == "spark":
+        from clinical_recon import spark_pipeline
+        rows = spark_pipeline.reconciliation_rows(a.cases_dir)
+    else:
+        rows = rows_duckdb(a.db)
     failures = 0
     for case_dir in sorted(Path(a.cases_dir).glob("*/manifest.json")):
         case_dir = case_dir.parent
         case_id = json.loads((case_dir / "manifest.json").read_text())["case_id"]
         if case_id not in rows:
-            print(f"FAIL {case_id}: missing from fct_reconciliation")
+            print(f"FAIL {case_id}: missing from the {a.backend} output")
             failures += 1
             continue
         bad = compare_case(run_engine(case_dir), rows[case_id])
         print(f"{'PASS' if not bad else 'FAIL'} {case_id}" + ("" if not bad else ": " + "; ".join(bad)))
         failures += bool(bad)
-    print(f"{len(rows)} cases compared, {failures} with differences")
+    print(f"{len(rows)} cases compared against the {a.backend} backend, {failures} with differences")
     return 1 if failures else 0
 
 

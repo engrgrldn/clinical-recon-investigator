@@ -56,7 +56,7 @@ with DAG(
     )
     ingest = BashOperator(
         task_id="ingest",
-        bash_command=f'cd "{HOME}" && "{PY}" -m pipeline.ingest --cases-dir "{CASES}" --db "{DB}"',
+        bash_command=f'cd "{HOME}" && "{PY}" -m clinical_recon.ingest --cases-dir "{CASES}" --db "{DB}"',
         retries=2, retry_delay=timedelta(seconds=30),
     )
     dbt_build = BashOperator(
@@ -67,11 +67,11 @@ with DAG(
     )
     parity = BashOperator(
         task_id="parity",
-        bash_command=f'cd "{HOME}" && "{PY}" -m pipeline.parity --cases-dir "{CASES}" --db "{DB}"',
+        bash_command=f'cd "{HOME}" && "{PY}" -m clinical_recon.parity --cases-dir "{CASES}" --db "{DB}"',
     )
     monitor = BashOperator(
         task_id="monitor",
-        bash_command=f'cd "{HOME}" && "{PY}" -m pipeline.monitor --cases-dir "{CASES}" --db "{DB}"',
+        bash_command=f'cd "{HOME}" && "{PY}" -m clinical_recon.monitor --cases-dir "{CASES}" --db "{DB}"',
     )
     generate >> ingest >> dbt_build >> parity >> monitor
 

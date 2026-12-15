@@ -11,22 +11,20 @@ Design rules (they mirror the investigator's guardrails):
   * Log text is data. Lines outside the grammar are stored as UNRECOGNISED and never interpreted.
 
 Usage:
-    python -m pipeline.ingest --cases-dir cases --db warehouse/recon.duckdb
+    python -m clinical_recon.ingest --cases-dir cases --db warehouse/recon.duckdb
 """
 import argparse
-import csv
 import datetime as dt
-import hashlib
 import json
-import re
 import sys
 from pathlib import Path
 
 import duckdb
 
-SPEC_DEFAULT = Path("reference/recon_spec_SYN001_LB_v1.0.json")
-DATA_ROLES = ("incoming", "snapshot", "mapping_current", "mapping_previous")
-LOG_RE = re.compile(r"^(\S+Z) (START|BATCH|REJECT|RETRY|WARN|END)((?: .*)?)$")
+from clinical_recon import settings
+from clinical_recon.common import (DATA_ROLES, flag_prohibited, parse_log_rows, read_rows, result_hash,
+                                   sha256_file)
+
 
 DDL = """
 CREATE SCHEMA IF NOT EXISTS raw;
@@ -62,63 +60,6 @@ CASE_TABLES = ("case_gate", "evidence_files", "manifest", "qc_result", "incoming
                "mapping", "ingest_log")
 
 
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for block in iter(lambda: f.read(65536), b""):
-            h.update(block)
-    return h.hexdigest()
-
-
-def read_header(path):
-    with open(path, newline="", encoding="utf-8-sig") as f:
-        return next(csv.reader(f), [])
-
-
-def read_rows(path):
-    with open(path, newline="", encoding="utf-8-sig") as f:
-        return list(csv.DictReader(f))
-
-
-def result_hash(row):
-    return hashlib.sha256(f"{row['LBORRES']}|{row['LBORRESU']}".encode("utf-8")).hexdigest()
-
-
-def kv(rest):
-    out = {}
-    for tok in rest.split():
-        if "=" in tok:
-            k, v = tok.split("=", 1)
-            out[k] = v
-    return out
-
-
-def parse_log_rows(case_id, path):
-    rows = []
-    with open(path, encoding="utf-8") as f:
-        for n, raw in enumerate(f, 1):
-            line = raw.rstrip("\n")
-            if not line.strip():
-                continue
-            m = LOG_RE.match(line)
-            if not m:
-                rows.append((case_id, n, None, "UNRECOGNISED", line) + (None,) * 12)
-                continue
-            ts, kind, rest = m.groups()
-            k = kv(rest)
-            spec = k.get("SPEC")
-            rows.append((
-                case_id, n, ts, kind, line,
-                k.get("RUN_ID"), k.get("FILE"), k.get("SHA256"), spec, k.get("MAPPING"),
-                k.get("ID") if kind == "BATCH" else k.get("BATCH"),
-                int(k["ROWS"]) if kind == "BATCH" and "ROWS" in k else None,
-                k.get("STATUS") if kind in ("BATCH", "END") else None,
-                k.get("KEY"), k.get("REASON"),
-                int(k["LOADED"]) if kind == "END" and "LOADED" in k else None,
-                int(k["REJECTED"]) if kind == "END" and "REJECTED" in k else None))
-    return rows
-
-
 def load_case(con, case_dir, spec, now):
     case_dir = Path(case_dir)
     manifest = json.loads((case_dir / "manifest.json").read_text(encoding="utf-8"))
@@ -127,12 +68,7 @@ def load_case(con, case_dir, spec, now):
     prohibited = {c.upper() for c in spec["prohibited_columns"]["names"]}
 
     # --- Gate: headers only ---------------------------------------------------------------
-    flagged = []
-    for role in DATA_ROLES:
-        p = paths.get(role)
-        if p and p.is_file():
-            hit = sorted(c for c in read_header(p) if c.strip().upper() in prohibited)
-            flagged += [f"{role}:{c}" for c in hit]
+    flagged = flag_prohibited(paths, prohibited)
     blocked = bool(flagged)
 
     con.execute("BEGIN")
@@ -201,8 +137,8 @@ def load_case(con, case_dir, spec, now):
         raise
 
 
-def ingest_all(cases_dir, db_path, spec_path=SPEC_DEFAULT, now=None):
-    spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
+def ingest_all(cases_dir, db_path, spec_path=None, now=None):
+    spec = json.loads(Path(spec_path or settings.spec_path()).read_text(encoding="utf-8"))
     now = now or dt.datetime.now(dt.timezone.utc).replace(microsecond=0, tzinfo=None)
     Path(db_path).parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(db_path))
@@ -220,7 +156,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cases-dir", default="cases")
     ap.add_argument("--db", default="warehouse/recon.duckdb")
-    ap.add_argument("--spec", default=str(SPEC_DEFAULT))
+    ap.add_argument("--spec", default=None, help="default: reference/recon_spec_SYN001_LB_v1.0.json")
     a = ap.parse_args(argv)
     results = ingest_all(a.cases_dir, a.db, a.spec)
     for r in results:

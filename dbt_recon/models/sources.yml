@@ -2,7 +2,7 @@ version: 2
 sources:
   - name: raw
     description: >
-      Loaded by pipeline/ingest.py. Result values are never stored, only a SHA-256 of
+      Loaded by clinical_recon/ingest.py. Result values are never stored, only a SHA-256 of
       (LBORRES, LBORRESU). Cases whose data-file headers hold a blinding column load no data rows.
     tables:
       - name: case_gate

@@ -1,7 +1,9 @@
 # Clinical Data Reconciliation Pipeline and Investigator (pilot, synthetic data)
 
-Lab-data transfers are loaded into a warehouse, modelled with dbt, cross-checked by two independent
-implementations, scheduled by Airflow, monitored, and explained by a read-only AI agent.
+Lab-data transfers are loaded into a warehouse, modelled with dbt, cross-checked by three independent
+implementations (Python rule engine, dbt SQL, PySpark), scheduled by Airflow, monitored, served through a read-only
+API, and explained by a read-only AI agent. It is packaged (wheel), containerised (Docker) and has a Databricks
+bundle. None of it has been deployed.
 Everything here runs on **synthetic** study data (SYN-001).
 
 ```mermaid
@@ -12,18 +14,25 @@ flowchart LR
     C --> D["dbt staging"] --> E["dbt intermediate<br/>gates, key diff"] --> F["dbt marts<br/>fct_reconciliation<br/>fct_key_diff<br/>dim_mapping_changes"]
     F --> G["Parity: SQL vs<br/>Python rule engine"]
     F --> H["Monitor: coverage,<br/>drift, freshness"]
+    F --> K["Read-only API<br/>(FastAPI)"]
+    C -.-> L["PySpark job<br/>Delta on Databricks"] --> G
     F -.-> I["Investigator agent<br/>(read-only)"]
     J["Airflow DAG"] -. schedules .-> C
 ```
 
 | Layer | What | Where |
 |---|---|---|
-| Ingest | Idempotent loader, blinding gate before any row is read, results stored as hashes only | `pipeline/ingest.py` |
+| Ingest | Idempotent loader, blinding gate before any row is read, results stored as hashes only | `clinical_recon/ingest.py` |
 | Model | dbt-duckdb: 8 views, 3 tables, 16 data tests. Staging, then gates and key diff, then marts | `dbt_recon/` |
-| Cross-check | The SQL marts must equal the Python rule engine on every gate, status and count | `pipeline/parity.py` |
+| Cross-check | The SQL marts must equal the Python rule engine on every gate, status and count | `clinical_recon/parity.py` |
 | Orchestrate | Airflow DAG: generate, ingest, dbt build, parity, monitor. Ingest retried (idempotent), the rest not | `dags/recon_pipeline_dag.py` |
-| Monitor | Coverage, drift against documented outcomes, freshness. Alerts go to `ops.alerts`, runs to `ops.pipeline_run_log` | `pipeline/monitor.py` |
-| CI | Lint, 62 tests, full pipeline run, DAG parse check | `.github/workflows/ci.yml` |
+| Monitor | Coverage, drift against documented outcomes, freshness. Alerts go to `ops.alerts`, runs to `ops.pipeline_run_log` | `clinical_recon/monitor.py` |
+| Spark | Third implementation of the same rules. Parquet locally, Delta tables on Databricks (`--catalog`, `--schema`) | `clinical_recon/spark_pipeline.py` |
+| Serve | Read-only FastAPI over the marts: `/health`, `/cases`, `/cases/{id}`, `/cases/{id}/key-diff`, `/alerts`, `/runs`. Optional `X-API-Key` | `clinical_recon/api.py` |
+| Package | `pip install clinical-recon[dbt,api,spark]`, eight `recon-*` commands, assets bundled in the wheel | `pyproject.toml` |
+| Container | Non-root image, health check, compose file that runs the pipeline then the API | `Dockerfile`, `docker-compose.yml` |
+| Databricks | Asset bundle: schema, volume and a two-task serverless job (Free Edition) | `databricks.yml`, `infra/databricks.md` |
+| CI | Lint, 83 tests on Python 3.11 and 3.13, Spark parity, wheel build and install, Docker build, DAG parse | `.github/workflows/ci.yml` |
 | Explain | Read-only Claude Code agent over the rule engine | `agent/` |
 
 ## Run it
@@ -31,12 +40,34 @@ flowchart LR
 ```bash
 pip install -r requirements.txt
 python scripts/new_synthetic_cases.py --out cases
-python -m pipeline.run_pipeline
+python -m clinical_recon.run_pipeline                  # ingest, dbt build, parity, monitor
+python -m clinical_recon.parity --backend spark        # PySpark job against the Python engine (needs Java 17+)
+python -m clinical_recon.spark_pipeline --cases-dir cases --out-dir warehouse/spark
+RECON_DB=warehouse/recon.duckdb python -m clinical_recon.api   # http://127.0.0.1:8000/docs
 ```
+
+As an installed package (any folder):
+
+```bash
+pip install "clinical-recon[dbt,api]"        # from a built wheel: python -m build --wheel
+recon-generate --out cases && recon-pipeline --cases-dir cases --db out/recon.duckdb
+RECON_DB=out/recon.duckdb recon-api
+```
+
+With Docker (not built in the environment where this was written, so CI is the first real build):
+
+```bash
+docker compose up --build        # pipeline runs once, then the API is on http://localhost:8000/docs
+```
+
+Set `RECON_API_KEY` to require an `X-API-Key` header. The API is `GET` only, opens the warehouse read-only
+per request, caps pages at 100 rows and never returns result values (the warehouse does not hold them).
 
 ## What was verified (2026-12-15, Python 3.13)
 
-- `python -m unittest discover -s tests`: 62 tests pass (11 of them need DuckDB and dbt and skip without them).
+- `python -m unittest discover -s tests`: 83 tests pass (62 engine, generator and pipeline, 8 Spark, 13 API). Tests that need DuckDB, dbt, Spark or FastAPI skip cleanly without them.
+- PySpark 4.0.1 (local, Java 21): the Spark output agrees with the Python engine on every gate, status and count for all 7 cases, loads no data rows for the blocked case, and contains no result-value or arm columns.
+- Wheel: built, installed into a fresh virtual environment, and the generator, pipeline, rule engine and API all ran from an empty folder (27 of 27 dbt nodes passed, parity 7 of 7, a live `recon-api` answered `/health` and `/cases`).
 - `dbt build`: 27 of 27 models and tests pass.
 - Parity: SQL marts and Python engine agree on all 7 cases. Writing it found a real engine defect: with no
   ingestion log the engine reported `unexplained_missing_codes_excluded: 0` where it could not know. It now says
@@ -56,7 +87,12 @@ python -m pipeline.run_pipeline
 
 ## Not done, and limits
 
-- **Not deployed to any cloud.** No cloud account was used. `infra/README.md` describes the intended deployment and what would change.
+- **Not deployed anywhere.** No cloud or Databricks account was used. `infra/README.md` and `infra/databricks.md` describe the intended deployment.
+- **The Docker image was never built.** There was no Docker daemon where this was written. The Dockerfile and compose file are untested until CI builds them. The API is also untested against a read-only mounted volume.
+- **The Databricks bundle was never validated or run.** The Delta write path has not run either: local runs write Parquet. Only the PySpark logic is tested.
+- **Spark parses gates, logs and manifests on the driver**, and only the data rows are processed by Spark. At this size that is fine. At real volumes the log parsing would need to move to Spark too.
+- **Python 3.11 is untested locally.** `requires-python` says 3.11 or later; only 3.13 has been run. CI adds 3.11.
+- **The API is a thin read layer, not a hardened service.** One shared key, no per-user access, no rate limit, no TLS (put it behind a proxy). DuckDB allows one writer or many readers, so a pipeline run in progress makes the API answer 503.
 - **DuckDB only.** The SQL avoids DuckDB-specific syntax where practical, but it has not been run on Snowflake, BigQuery or Databricks.
 - **The GitHub Actions workflow has not been seen running yet.** Its steps were run locally, including from a clean copy. Check the Actions tab after the first push.
 - **The agent was not re-evaluated against engine v2.0.1.** The saved evaluation (`tests/agent_eval/`) ran on v2.0.0, and the headless Claude Code session was not authenticated when this was built. The one output that changed (S3, MAP-01) was not cited in the earlier S3 report.
@@ -84,7 +120,7 @@ It answers *"Why did this incoming lab-data load fail its reconciliation check?"
 | `reference/recon_spec_SYN001_LB_v1.0.json` | Illustrative spec: record key, count rule, prohibited (blinding) columns and log grammar. |
 | `reference/validated_rules.md` | Rule catalogue: what each check ID proves and what it does not. |
 | `scripts/new_synthetic_cases.py` | Regenerates the seven synthetic cases (S1-S6, S8). Seeded and byte-identical on every run. |
-| `tests/test_recon_checks.py` | Validation suite for the rule engine and generator (`unittest`). 62 tests in total (50 engine and generator, 12 pipeline), tool v2.0.1. |
+| `tests/test_recon_checks.py` | Validation suite for the rule engine and generator (`unittest`). 50 tests, tool v2.0.1. Pipeline, Spark and API tests are in `tests/test_pipeline.py`, `tests/test_spark.py` and `tests/test_api.py` (83 in total). |
 | `tests/agent_eval/` | Graded test-runs of the agent: its outputs plus the grading. |
 | `cases/<case>/investigation/` | The only place the tool writes. With `--audit` it holds the audit copy of each check run and a script-generated findings record (`findings_<UTC>.json`: one record per check, keys and counts only, with an inputs fingerprint). |
 

@@ -4,7 +4,7 @@
 Every step is timed and written to ops.pipeline_run_log. The run stops at the first failing
 step and exits 1, so a scheduler (Airflow, cron, CI) sees the failure.
 
-Usage: python -m pipeline.run_pipeline [--cases-dir cases] [--db warehouse/recon.duckdb]
+Usage: python -m clinical_recon.run_pipeline [--cases-dir cases] [--db warehouse/recon.duckdb]
 """
 import argparse
 import datetime as dt
@@ -16,9 +16,8 @@ from pathlib import Path
 
 import duckdb
 
-from pipeline import ingest, monitor, parity
+from clinical_recon import ingest, monitor, parity, settings
 
-DBT_DIR = Path("dbt_recon")
 LOG_DDL = """CREATE SCHEMA IF NOT EXISTS ops;
 CREATE TABLE IF NOT EXISTS ops.pipeline_run_log (
     run_ts TIMESTAMP, step VARCHAR, status VARCHAR, duration_s DOUBLE, detail VARCHAR);"""
@@ -43,9 +42,13 @@ def step_ingest(a):
 def step_dbt(a):
     # Separate process: dbt keeps its DuckDB connection open until it exits, and the next
     # steps open the file themselves.
-    env = dict(os.environ, RECON_DB=str(Path(a.db).resolve()))
+    dbt_dir = settings.dbt_project_dir()
+    work = Path(a.db).resolve().parent
+    env = dict(os.environ, RECON_DB=str(Path(a.db).resolve()),
+               DBT_TARGET_PATH=str(work / "dbt_target"), DBT_LOG_PATH=str(work / "dbt_logs"),
+               DBT_SEND_ANONYMOUS_USAGE_STATS="False")
     cmd = [sys.executable, "-c", "import sys; from dbt.cli.main import cli; sys.exit(cli())",
-           "build", "--profiles-dir", str(DBT_DIR), "--project-dir", str(DBT_DIR)]
+           "build", "--profiles-dir", str(dbt_dir), "--project-dir", str(dbt_dir)]
     p = subprocess.run(cmd, env=env, capture_output=True, text=True)
     if p.returncode != 0:
         tail = "\n".join(p.stdout.strip().splitlines()[-12:])

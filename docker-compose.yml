@@ -1,0 +1,26 @@
+# docker compose up --build
+# 1. "pipeline" generates the synthetic cases, runs ingest, dbt, parity and monitor into the shared volume, then exits.
+# 2. "api" starts only after the pipeline finished successfully, and serves it read-only on http://localhost:8000/docs
+# Set RECON_API_KEY in your shell to require the X-API-Key header on every endpoint except /health.
+services:
+  pipeline:
+    build: .
+    command: ["sh", "-c", "recon-generate --out /data/cases && recon-pipeline --cases-dir /data/cases --db /data/recon.duckdb"]
+    volumes:
+      - recon-data:/data
+  api:
+    build: .
+    depends_on:
+      pipeline:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      RECON_API_KEY: ${RECON_API_KEY:-}
+    volumes:
+      - recon-data:/data:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+volumes:
+  recon-data:

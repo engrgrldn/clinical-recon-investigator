@@ -16,16 +16,18 @@ states the intended design and what would have to change. It is a plan, not a re
 
 ## What would change in the code
 
-1. `pipeline/ingest.py` writes with the DuckDB API. A warehouse port needs a loader per platform (stage the file, then `COPY` or `INSERT`), keeping the same rules: gate first, hash instead of value, replace a case's rows in one transaction.
+1. `clinical_recon/ingest.py` writes with the DuckDB API. A warehouse port needs a loader per platform (stage the file, then `COPY` or `INSERT`), keeping the same rules: gate first, hash instead of value, replace a case's rows in one transaction.
 2. `dbt_recon/tests/assert_no_result_values_stored.sql` reads `information_schema.columns`. Snowflake upper-cases identifiers, so the comparison needs adjusting.
-3. `pipeline/parity.py` and `pipeline/monitor.py` open DuckDB directly and would read through the warehouse connection instead.
+3. `clinical_recon/parity.py` and `clinical_recon/monitor.py` open DuckDB directly and would read through the warehouse connection instead.
 4. Row-level security and access to the raw schema would be set by the platform, not by this repository.
+
+Databricks specifically: see [databricks.md](databricks.md) for the bundle and the Spark job (also not run).
 
 ## Steps once an account exists
 
 1. Create a dev database and schemas `raw`, `staging`, `intermediate`, `marts`, `ops`.
 2. Add a `dev` target to `dbt_recon/profiles.yml` with credentials from environment variables.
-3. Run `dbt build --target dev` and compare `marts.fct_reconciliation` with the DuckDB result using `pipeline/parity.py` logic.
+3. Run `dbt build --target dev` and compare `marts.fct_reconciliation` with the DuckDB result using `clinical_recon/parity.py` logic.
 4. Deploy the DAG, set `RECON_HOME`, `RECON_PYTHON` and the warehouse variables, and trigger one run.
 5. Add the failure notification and a cost note (warehouse size, auto-suspend, Airflow environment size).
 

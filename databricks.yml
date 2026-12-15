@@ -1,0 +1,73 @@
+# Databricks Asset Bundle: runs the PySpark reconciliation as a job and writes Delta tables to Unity Catalog.
+# Written for a Databricks Free Edition workspace (serverless compute only).
+# NOT VALIDATED: `databricks bundle validate` and a deploy were never run. Follow infra/databricks.md and
+# fix whatever `bundle validate` reports before trusting it.
+bundle:
+  name: clinical_recon
+
+variables:
+  catalog:
+    description: Unity Catalog catalog to write to. Free Edition workspaces normally have one called "workspace".
+    default: workspace
+  schema:
+    description: Schema for the Delta tables and the cases volume
+    default: clinical_recon
+
+artifacts:
+  recon_wheel:
+    type: whl
+    build: python -m build --wheel
+    path: .
+
+resources:
+  schemas:
+    recon:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: Clinical reconciliation (synthetic data only)
+
+  volumes:
+    cases:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.recon.name}
+      name: cases
+      comment: Synthetic transfer files, logs and mappings read by the Spark job
+
+  jobs:
+    clinical_recon_spark:
+      name: clinical-recon-spark
+      environments:
+        - environment_key: recon
+          spec:
+            environment_version: "3"
+            dependencies:
+              - ./dist/*.whl
+      tasks:
+        - task_key: generate_synthetic_cases
+          environment_key: recon
+          python_wheel_task:
+            package_name: clinical_recon
+            entry_point: recon-generate
+            parameters:
+              - "--out"
+              - "/Volumes/${var.catalog}/${resources.schemas.recon.name}/cases/cases"
+        - task_key: reconcile_spark
+          depends_on:
+            - task_key: generate_synthetic_cases
+          environment_key: recon
+          python_wheel_task:
+            package_name: clinical_recon
+            entry_point: recon-spark
+            parameters:
+              - "--cases-dir"
+              - "/Volumes/${var.catalog}/${resources.schemas.recon.name}/cases/cases"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${resources.schemas.recon.name}"
+      max_concurrent_runs: 1
+
+targets:
+  dev:
+    mode: development
+    default: true

@@ -1,0 +1,16 @@
+.git
+.github
+**/__pycache__
+*.pyc
+warehouse/
+cases/
+logs/
+dbt_recon/target/
+dbt_recon/logs/
+dbt_recon/.user.yml
+build/
+dist/
+*.egg-info
+tests/_work/
+agent/
+*.html

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-15: v2.1.0 - software-ready: Spark, API, packaging, Docker, Databricks bundle
+- Renamed the `pipeline/` package to `clinical_recon/` (the entry below still says `pipeline/`, as it was at the time). New `settings.py` finds the dbt project, spec and engine both in a checkout and in an installed wheel. Shared pure-Python helpers moved to `common.py`.
+- New `clinical_recon/spark_pipeline.py`: PySpark implementation of the same rules, Parquet locally and Delta with `--catalog` and `--schema`. `parity --backend spark` compares it with the Python engine (7 of 7 cases agree).
+- New `clinical_recon/api.py`: read-only FastAPI (`/health`, `/ready`, `/cases`, `/cases/{id}`, `/cases/{id}/key-diff`, `/alerts`, `/runs`), optional `X-API-Key`, paging capped at 100, validated case IDs, 503 with `Retry-After` when the warehouse is missing or busy.
+- Packaging: `pyproject.toml` builds the `clinical-recon` wheel with eight `recon-*` commands. The dbt project, reference spec and engine are installed inside the package. Verified by installing into a fresh venv and running from an empty folder.
+- `Dockerfile`, `.dockerignore`, `docker-compose.yml` (pipeline, then API). Not built locally: no Docker daemon.
+- `databricks.yml` and `infra/databricks.md`: asset bundle for a Free Edition workspace. Not validated or run.
+- CI: Python 3.11 and 3.13, Java for Spark, Spark parity, wheel install test, Docker build and compose smoke test.
+- Tests: 83 (62 before, plus 8 Spark and 13 API). `requirements.txt` pins pyspark, fastapi, uvicorn, httpx, build.
+- Starlette 1.10 reports that `httpx` with its test client is deprecated in favour of `httpx2`. The tests still pass with `httpx` 0.29.0; revisit when upgrading.
+
 ## 2026-12-15: warehouse pipeline, engine v2.0.1
 - New: `pipeline/` (loader, parity check, monitor, runner), `dbt_recon/` (11 models, 16 data tests), `dags/recon_pipeline_dag.py` (Airflow), `.github/workflows/ci.yml`, `infra/README.md` (deployment plan, nothing deployed), `requirements.txt`, `pyproject.toml`.
 - Engine v2.0.1: data files are hashed only after the blinding gate passes. MAP-01 reports `unexplained_missing_codes_excluded` as `not_verifiable` when the ingestion log is missing (it used to report 0, which could be read as "none"). Found by the SQL-versus-engine parity check.

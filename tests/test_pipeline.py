@@ -45,7 +45,7 @@ class Ingest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import duckdb
-        from pipeline import ingest
+        from clinical_recon import ingest
         cls.duckdb, cls.ingest = duckdb, ingest
         cls.tmp = tempfile.TemporaryDirectory()
         cls.cases = Path(cls.tmp.name) / "cases"
@@ -116,7 +116,7 @@ class Ingest(unittest.TestCase):
 @unittest.skipUnless(HAVE_DBT, "dbt-duckdb not installed")
 class EndToEnd(unittest.TestCase):
     def run_all(self, cases, db):
-        from pipeline import ingest, monitor, parity
+        from clinical_recon import ingest, monitor, parity
         ingest.ingest_all(cases, db)
         env = dict(os.environ, RECON_DB=str(db), DBT_TARGET_PATH=str(Path(db).parent / "target"),
                    DBT_LOG_PATH=str(Path(db).parent / "logs"))

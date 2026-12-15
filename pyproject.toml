@@ -1,6 +1,62 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clinical-recon"
+version = "2.1.0"
+description = "Read-only clinical lab-data reconciliation investigator: rule engine, DuckDB/dbt and PySpark pipelines, Airflow DAG, read-only API. Synthetic data only."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Mary Geraldine Castillo" }]
+# Only Python 3.13 has been run end to end. 3.11 and 3.12 are exercised by CI, not verified locally.
+requires-python = ">=3.11"
+dependencies = ["duckdb==2.0.1"]
+
+[project.optional-dependencies]
+dbt = ["dbt-core==1.12.8", "dbt-duckdb==1.12.0"]
+spark = ["pyspark==4.0.1"]
+api = ["fastapi==0.168.1", "uvicorn==0.57.0"]
+dev = ["ruff", "httpx==0.29.0", "build==1.6.1"]
+all = ["clinical-recon[dbt,spark,api]"]
+
+[project.scripts]
+recon-generate = "clinical_recon.scripts.new_synthetic_cases:main"
+recon-check = "clinical_recon.scripts.invoke_recon_check:main"
+recon-ingest = "clinical_recon.ingest:main"
+recon-pipeline = "clinical_recon.run_pipeline:main"
+recon-parity = "clinical_recon.parity:main"
+recon-monitor = "clinical_recon.monitor:main"
+recon-spark = "clinical_recon.spark_pipeline:main"
+recon-api = "clinical_recon.api:main"
+
+# The repository keeps scripts/, reference/ and dbt_recon/ at the top level. In the wheel they are
+# installed inside the package, which is where clinical_recon.settings looks for them.
+[tool.setuptools]
+packages = [
+  "clinical_recon",
+  "clinical_recon.scripts",
+  "clinical_recon.reference",
+  "clinical_recon.dbt_recon",
+]
+
+[tool.setuptools.package-dir]
+"clinical_recon" = "clinical_recon"
+"clinical_recon.scripts" = "scripts"
+"clinical_recon.reference" = "reference"
+"clinical_recon.dbt_recon" = "dbt_recon"
+
+[tool.setuptools.package-data]
+"clinical_recon" = ["expected_outcomes.json"]
+"clinical_recon.reference" = ["*.json", "*.md"]
+"clinical_recon.dbt_recon" = [
+  "dbt_project.yml", "profiles.yml",
+  "macros/*.sql", "models/*.yml", "models/*/*.sql", "tests/*.sql",
+]
+
 [tool.ruff]
 line-length = 110
-target-version = "py39"
+target-version = "py311"
 
 [tool.ruff.lint]
 # Pyflakes errors and syntax errors only. Style rules are deliberately off.
