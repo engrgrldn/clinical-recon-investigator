@@ -1,0 +1,42 @@
+version: 2
+models:
+  - name: stg_incoming
+    columns:
+      - name: record_key
+        data_tests: [not_null]
+  - name: stg_snapshot
+    columns:
+      - name: record_key
+        data_tests: [not_null]
+  - name: int_case_gates
+    columns:
+      - name: case_id
+        data_tests: [unique, not_null]
+      - name: overall_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [COMPLETED, COMPARISON_NOT_ESTABLISHED, BLOCKED]
+  - name: fct_reconciliation
+    description: One row per load run (case) with the REC-CNT check results.
+    columns:
+      - name: case_id
+        data_tests: [unique, not_null]
+      - name: overall_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [COMPLETED, COMPARISON_NOT_ESTABLISHED, BLOCKED]
+      - name: cnt02_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [PASS, FAIL, NOT_RUN]
+  - name: fct_key_diff
+    columns:
+      - name: diff_class
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [matched, missing_explained_by_reject, missing_unexplained, extra_in_target]

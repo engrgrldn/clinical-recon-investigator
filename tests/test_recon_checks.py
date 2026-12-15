@@ -263,7 +263,7 @@ class TestGeneral(Base):
                 self.assertEqual(self.status(c, g), "PASS", f"{c} {g}")
 
     def test_tool_version(self):
-        self.assertEqual(self.reports["S1-duplicate-load"]["tool_version"], "2.0.0")
+        self.assertEqual(self.reports["S1-duplicate-load"]["tool_version"], "2.0.1")
 
     def test_keys_capped_at_25(self):
         for r in self.reports.values():

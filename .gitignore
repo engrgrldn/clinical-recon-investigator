@@ -18,3 +18,10 @@ logs/*.log
 # Python
 __pycache__/
 *.pyc
+
+# Warehouse and tool output
+warehouse/
+dbt_recon/target/
+dbt_recon/logs/
+dbt_recon/dbt_packages/
+logs/*.jsonl

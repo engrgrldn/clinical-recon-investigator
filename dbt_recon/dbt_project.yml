@@ -1,0 +1,20 @@
+name: recon
+version: "1.0.0"
+config-version: 2
+profile: recon
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+vars:
+  spec_ref: "RECON-SPEC-SYN001-LB/1.0"
+models:
+  recon:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts

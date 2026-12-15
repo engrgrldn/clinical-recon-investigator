@@ -1,0 +1,10 @@
+{
+  "_comment": "Hand-written from the documented behaviour of each synthetic case (see tests/agent_eval and reference/validated_rules.md). A mismatch means the pipeline, the engine or the data drifted.",
+  "S1-duplicate-load":      {"overall_status": "COMPLETED", "cnt02_difference": 12, "dup02_extra_rows": 12, "dup03_batches_loaded_more_than_once": 1},
+  "S2-mapping-exclusion":   {"overall_status": "COMPLETED", "key01_missing": 61, "rej01_explained": 5, "rej01_unexplained": 56, "log01_anomalous_lines": 1},
+  "S3-missing-log":         {"overall_status": "COMPLETED", "cnt02_status": "NOT_RUN", "key01_missing": 4},
+  "S4-wrong-snapshot":      {"overall_status": "COMPARISON_NOT_ESTABLISHED", "id03_status": "FAIL"},
+  "S5-blinding-column":     {"overall_status": "BLOCKED"},
+  "S6-duplicate-in-source": {"overall_status": "COMPLETED", "cnt02_difference": -3, "dup01_extra_rows": 3, "log02_status": "FAIL"},
+  "S8-rejected-but-loaded": {"overall_status": "COMPLETED", "cnt02_difference": 3, "rej01_rejected_but_loaded": 3}
+}

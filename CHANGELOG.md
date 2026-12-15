@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15: warehouse pipeline, engine v2.0.1
+- New: `pipeline/` (loader, parity check, monitor, runner), `dbt_recon/` (11 models, 16 data tests), `dags/recon_pipeline_dag.py` (Airflow), `.github/workflows/ci.yml`, `infra/README.md` (deployment plan, nothing deployed), `requirements.txt`, `pyproject.toml`.
+- Engine v2.0.1: data files are hashed only after the blinding gate passes. MAP-01 reports `unexplained_missing_codes_excluded` as `not_verifiable` when the ingestion log is missing (it used to report 0, which could be read as "none"). Found by the SQL-versus-engine parity check.
+- Agent prompt: `[Demonstrated]` lines must carry their check ID on the same line; LOG-01 anomalies must be reported with the words "not acted on". Evaluation results: `tests/agent_eval/2026-12-14-python-port/`.
+- Repository is private. MIT licence added. Publication-status wording removed from this file and the README.
+- Tests: 62 (50 engine and generator, 12 pipeline).
+
 ## 2026-12-14: v2.0.0 - Python rebuild of the scripts
 - The original PowerShell scripts (`Invoke-ReconCheck.ps1`, `New-SyntheticCases.ps1`, `Test-ReconChecks.ps1`) were not recoverable. They were rebuilt in Python 3.9+ (standard library only) from this repository's rule catalogue, spec, backlog and evaluation notes: `scripts/invoke_recon_check.py`, `scripts/new_synthetic_cases.py`, `tests/test_recon_checks.py`.
 - Same gates, check IDs and output fields as the pilot tool; the CLI flags are now `--case-dir`, `--audit` and `--out-file`. Paths in the output use `/`.

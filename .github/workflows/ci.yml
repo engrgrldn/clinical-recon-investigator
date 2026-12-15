@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pipeline:
+    name: Tests and full pipeline run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt ruff
+      - name: Lint (syntax errors and unused or undefined names)
+        run: ruff check pipeline dags scripts tests
+      - name: Generate the synthetic cases
+        run: python scripts/new_synthetic_cases.py --out cases
+      - name: Unit and pipeline tests
+        run: python -m unittest discover -s tests -v
+      - name: Full pipeline (ingest, dbt build, engine-vs-SQL parity, monitor)
+        run: python -m pipeline.run_pipeline
+      - name: Upload debug files on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-debug
+          path: |
+            dbt_recon/logs/
+            warehouse/
+
+  dag-parse:
+    name: Airflow DAG parses
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Airflow with its constraints file
+        run: |
+          pip install "apache-airflow==3.1.5" \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.1.5/constraints-3.13.txt"
+      - name: Import the DAG and check its shape
+        run: |
+          python - <<'PY'
+          from airflow.models import DagBag
+          bag = DagBag(dag_folder="dags", include_examples=False)
+          assert not bag.import_errors, bag.import_errors
+          dag = bag.get_dag("recon_pipeline")
+          order = [t.task_id for t in dag.topological_sort()]
+          expected = ["generate_synthetic_cases", "ingest", "dbt_build", "parity", "monitor"]
+          assert order == expected, order
+          print("DAG OK:", " -> ".join(order))
+          PY

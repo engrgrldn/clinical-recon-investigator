@@ -1,0 +1,14 @@
+config:
+  send_anonymous_usage_stats: false
+
+# Local profile. Run dbt from the repository root: dbt build --project-dir dbt_recon --profiles-dir dbt_recon
+# The warehouse path (relative to the working directory) can be overridden with RECON_DB.
+# Swapping to Snowflake later means adding a second target here (type: snowflake) and
+# installing dbt-snowflake. The models use only portable SQL except where noted in the README.
+recon:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('RECON_DB', 'warehouse/recon.duckdb') }}"
+      threads: 2

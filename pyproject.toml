@@ -1,0 +1,7 @@
+[tool.ruff]
+line-length = 110
+target-version = "py39"
+
+[tool.ruff.lint]
+# Pyflakes errors and syntax errors only. Style rules are deliberately off.
+select = ["E9", "F"]

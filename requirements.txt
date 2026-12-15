@@ -1,0 +1,4 @@
+# Versions this pipeline was built and tested with (Python 3.13).
+duckdb==2.0.1
+dbt-core==1.12.8
+dbt-duckdb==1.12.0

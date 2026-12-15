@@ -1,6 +1,6 @@
 # Reconciliation rule catalogue: REC-CNT (record-count mismatch)
 
-Spec: `RECON-SPEC-SYN001-LB` v1.0 (synthetic pilot). Tool: `scripts/invoke_recon_check.py` v2.0.0, a Python port of the earlier PowerShell pilot tool. The rules and check IDs are unchanged from the pilot; the port was rebuilt from this catalogue, so it is new code and not a byte-for-byte copy of the original.
+Spec: `RECON-SPEC-SYN001-LB` v1.0 (synthetic pilot). Tool: `scripts/invoke_recon_check.py` v2.0.1, a Python port of the earlier PowerShell pilot tool. The rules and check IDs are unchanged from the pilot; the port was rebuilt from this catalogue, so it is new code and not a byte-for-byte copy of the original.
 
 **Status: these rules are pilot rules. Their tests pass against synthetic cases (`tests/test_recon_checks.py`). They are not yet validated under GxP / CSV.** Treat results as "deterministic pilot evidence", not as validated system output, until the quality and validation assessment is done.
 

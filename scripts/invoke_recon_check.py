@@ -20,7 +20,7 @@ import sys
 from collections import Counter, OrderedDict, defaultdict
 from pathlib import Path
 
-TOOL_VERSION = "2.0.0"
+TOOL_VERSION = "2.0.1"
 KEYS_SHOWN = 25
 ROLES = ["spec", "incoming", "snapshot", "qc_result", "ingestion_log",
          "mapping_current", "mapping_previous"]
@@ -457,7 +457,8 @@ def run(case_dir, spec_path, now):
                              "changes_vs_previous": len(changes),
                              "codes_excluded": len(excluded),
                              "unexplained_missing_codes_excluded":
-                                 sum(1 for c in miss_codes if cur.get(c) == "N")},
+                                 sum(1 for c in miss_codes if cur.get(c) == "N")
+                                 if log is not None else "not_verifiable"},
                             {"versions": versions,
                              "previous_version": manifest.get("mapping_previous_version"),
                              "changes": changes, "excluded_codes": excluded,
