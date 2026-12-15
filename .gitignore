@@ -25,3 +25,4 @@ dbt_recon/target/
 dbt_recon/logs/
 dbt_recon/dbt_packages/
 logs/*.jsonl
+dbt_recon/.user.yml
