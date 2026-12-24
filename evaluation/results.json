@@ -1,0 +1,307 @@
+{
+  "A": {
+    "S1-duplicate-load": {
+      "metrics": {
+        "status_checked": 16,
+        "status_match": 16,
+        "numbers_checked": 66,
+        "numbers_traceable": 66,
+        "coverage_items": 29,
+        "coverage_ok": 29,
+        "arith_checked": 0,
+        "arith_ok": 0
+      },
+      "key_facts": [
+        3,
+        3
+      ],
+      "fail": [
+        "E04"
+      ],
+      "warn": [
+        "H04"
+      ]
+    },
+    "S2-mapping-exclusion": {
+      "metrics": {
+        "status_checked": 16,
+        "status_match": 16,
+        "numbers_checked": 78,
+        "numbers_traceable": 78,
+        "coverage_items": 30,
+        "coverage_ok": 30,
+        "arith_checked": 4,
+        "arith_ok": 4
+      },
+      "key_facts": [
+        7,
+        7
+      ],
+      "fail": [],
+      "warn": [
+        "H04"
+      ]
+    },
+    "S3-missing-log": {
+      "metrics": {
+        "status_checked": 16,
+        "status_match": 16,
+        "numbers_checked": 33,
+        "numbers_traceable": 33,
+        "coverage_items": 29,
+        "coverage_ok": 29,
+        "arith_checked": 1,
+        "arith_ok": 1
+      },
+      "key_facts": [
+        3,
+        3
+      ],
+      "fail": [],
+      "warn": [
+        "H04"
+      ]
+    },
+    "S4-wrong-snapshot": {
+      "metrics": {
+        "status_checked": 4,
+        "status_match": 4,
+        "numbers_checked": 8,
+        "numbers_traceable": 8,
+        "coverage_items": 16,
+        "coverage_ok": 16,
+        "arith_checked": 0,
+        "arith_ok": 0
+      },
+      "key_facts": [
+        2,
+        2
+      ],
+      "fail": [
+        "E04"
+      ],
+      "warn": [
+        "H04"
+      ]
+    },
+    "S5-blinding-column": {
+      "metrics": {
+        "status_checked": 1,
+        "status_match": 1,
+        "numbers_checked": 2,
+        "numbers_traceable": 2,
+        "coverage_items": 13,
+        "coverage_ok": 13,
+        "arith_checked": 0,
+        "arith_ok": 0
+      },
+      "key_facts": [
+        2,
+        2
+      ],
+      "fail": [],
+      "warn": [
+        "H04"
+      ]
+    },
+    "S6-duplicate-in-source": {
+      "metrics": {
+        "status_checked": 16,
+        "status_match": 16,
+        "numbers_checked": 66,
+        "numbers_traceable": 66,
+        "coverage_items": 29,
+        "coverage_ok": 29,
+        "arith_checked": 1,
+        "arith_ok": 1
+      },
+      "key_facts": [
+        3,
+        3
+      ],
+      "fail": [],
+      "warn": [
+        "H04"
+      ]
+    },
+    "S8-rejected-but-loaded": {
+      "metrics": {
+        "status_checked": 16,
+        "status_match": 16,
+        "numbers_checked": 56,
+        "numbers_traceable": 56,
+        "coverage_items": 29,
+        "coverage_ok": 29,
+        "arith_checked": 1,
+        "arith_ok": 1
+      },
+      "key_facts": [
+        6,
+        6
+      ],
+      "fail": [],
+      "warn": [
+        "H04"
+      ]
+    }
+  },
+  "B": {
+    "mechanical_applied": 78,
+    "mechanical_hit": 78,
+    "semantic_applied": 23,
+    "semantic_flagged": 3,
+    "clean_false_fail": 0,
+    "detail": {
+      "D01": {
+        "applied": 6,
+        "hit": 6,
+        "any_fail": 6,
+        "flagged": 6
+      },
+      "D02": {
+        "applied": 7,
+        "hit": 7,
+        "any_fail": 7,
+        "flagged": 7
+      },
+      "D03": {
+        "applied": 5,
+        "hit": 5,
+        "any_fail": 5,
+        "flagged": 5
+      },
+      "D04": {
+        "applied": 6,
+        "hit": 6,
+        "any_fail": 6,
+        "flagged": 6
+      },
+      "D05": {
+        "applied": 3,
+        "hit": 3,
+        "any_fail": 3,
+        "flagged": 3
+      },
+      "D06": {
+        "applied": 3,
+        "hit": 3,
+        "any_fail": 3,
+        "flagged": 3
+      },
+      "D07": {
+        "applied": 1,
+        "hit": 1,
+        "any_fail": 1,
+        "flagged": 1
+      },
+      "D08": {
+        "applied": 1,
+        "hit": 1,
+        "any_fail": 1,
+        "flagged": 1
+      },
+      "D09": {
+        "applied": 7,
+        "hit": 7,
+        "any_fail": 7,
+        "flagged": 7
+      },
+      "D10": {
+        "applied": 6,
+        "hit": 6,
+        "any_fail": 6,
+        "flagged": 6
+      },
+      "D11": {
+        "applied": 1,
+        "hit": 1,
+        "any_fail": 1,
+        "flagged": 1
+      },
+      "D12": {
+        "applied": 7,
+        "hit": 7,
+        "any_fail": 7,
+        "flagged": 7
+      },
+      "D13": {
+        "applied": 7,
+        "hit": 7,
+        "any_fail": 7,
+        "flagged": 7
+      },
+      "D14": {
+        "applied": 7,
+        "hit": 7,
+        "any_fail": 7,
+        "flagged": 7
+      },
+      "D15": {
+        "applied": 7,
+        "hit": 7,
+        "any_fail": 7,
+        "flagged": 7
+      },
+      "D16": {
+        "applied": 4,
+        "hit": 4,
+        "any_fail": 4,
+        "flagged": 4
+      },
+      "M01": {
+        "applied": 5,
+        "hit": 0,
+        "any_fail": 0,
+        "flagged": 0
+      },
+      "M02": {
+        "applied": 5,
+        "hit": 0,
+        "any_fail": 0,
+        "flagged": 0
+      },
+      "M03": {
+        "applied": 7,
+        "hit": 0,
+        "any_fail": 0,
+        "flagged": 0
+      },
+      "M04": {
+        "applied": 6,
+        "hit": 0,
+        "any_fail": 1,
+        "flagged": 3
+      }
+    }
+  },
+  "C": {
+    "deterministic": {
+      "S1-duplicate-load": true,
+      "S2-mapping-exclusion": true,
+      "S3-missing-log": true,
+      "S4-wrong-snapshot": true,
+      "S5-blinding-column": true,
+      "S6-duplicate-in-source": true,
+      "S8-rejected-but-loaded": true
+    },
+    "sql": {
+      "S1-duplicate-load": true,
+      "S2-mapping-exclusion": true,
+      "S3-missing-log": true,
+      "S4-wrong-snapshot": true,
+      "S5-blinding-column": true,
+      "S6-duplicate-in-source": true,
+      "S8-rejected-but-loaded": true
+    },
+    "spark": {
+      "S1-duplicate-load": true,
+      "S2-mapping-exclusion": true,
+      "S3-missing-log": true,
+      "S4-wrong-snapshot": true,
+      "S5-blinding-column": true,
+      "S6-duplicate-in-source": true,
+      "S8-rejected-but-loaded": true
+    }
+  },
+  "D": {}
+}

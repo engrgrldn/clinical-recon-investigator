@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24: v2.2.0 - review chain, human sign-off, evaluation table
+- New `clinical_recon/review.py` and the `recon-review` command: mechanical report checker (check codes S, H, E, N, F, U, I, V, X), verdict recording, human sign-off bound to the report and evidence SHA-256, sign-off verification, status.
+- New agents: `agent/clinical-data-recon-reviewer.md` (reasoning and labels) and `agent/clinical-data-recon-verifier.md` (re-derives figures first). Read-only, JSON verdict only. Not run.
+- New `reference/review_process.md`: the four controls, the override rules and what the sign-off does not give you.
+- New `evaluation/`: `EVALUATION.md` (accuracy, coverage, consistency), `results.json`, the 108-report seeded defect set and `run_agents.py` for scoring the agents. Built by `tests/evaluate_pilot.py`, with 20 seeded defects in `tests/defects.py`.
+- Finding: the saved S1 and S4 investigator reports each mistype the last character of one evidence hash. The old grader did not compare hashes. The checker does.
+- Tests: 106 (23 new). Version 2.2.0.
+
 ## 2026-12-15: v2.1.0 - software-ready: Spark, API, packaging, Docker, Databricks bundle
 - Renamed the `pipeline/` package to `clinical_recon/` (the entry below still says `pipeline/`, as it was at the time). New `settings.py` finds the dbt project, spec and engine both in a checkout and in an installed wheel. Shared pure-Python helpers moved to `common.py`.
 - New `clinical_recon/spark_pipeline.py`: PySpark implementation of the same rules, Parquet locally and Delta with `--catalog` and `--schema`. `parity --backend spark` compares it with the Python engine (7 of 7 cases agree).

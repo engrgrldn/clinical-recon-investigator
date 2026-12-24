@@ -33,6 +33,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Spark job against the Python engine (parity)
         run: python -m clinical_recon.parity --backend spark
+      - name: Evaluation table builds (checker against seeded defects)
+        run: python tests/evaluate_pilot.py --out /tmp/evaluation
       - name: Full pipeline (ingest, dbt build, engine-vs-SQL parity, monitor)
         run: python -m clinical_recon.run_pipeline
       - name: Upload debug files on failure

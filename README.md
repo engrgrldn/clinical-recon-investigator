@@ -32,8 +32,10 @@ flowchart LR
 | Package | `pip install clinical-recon[dbt,api,spark]`, eight `recon-*` commands, assets bundled in the wheel | `pyproject.toml` |
 | Container | Non-root image, health check, compose file that runs the pipeline then the API | `Dockerfile`, `docker-compose.yml` |
 | Databricks | Asset bundle: schema, volume and a two-task serverless job (Free Edition) | `databricks.yml`, `infra/databricks.md` |
-| CI | Lint, 83 tests on Python 3.11 and 3.13, Spark parity, wheel build and install, Docker build, DAG parse | `.github/workflows/ci.yml` |
-| Explain | Read-only Claude Code agent over the rule engine | `agent/` |
+| CI | Lint, 106 tests on Python 3.11 and 3.13, Spark parity, wheel build and install, Docker build, DAG parse | `.github/workflows/ci.yml` |
+| Explain | Read-only Claude Code agent over the rule engine | `agent/clinical-data-recon-investigator.md` |
+| Review | Mechanical checker (code), reviewer agent, verifier agent, then a human sign-off bound to the report and evidence hashes | `clinical_recon/review.py`, `agent/`, `reference/review_process.md` |
+| Evaluate | Accuracy, coverage and consistency table, seeded-defect test of the checker | `evaluation/EVALUATION.md`, `tests/evaluate_pilot.py` |
 
 ## Run it
 
@@ -65,7 +67,7 @@ per request, caps pages at 100 rows and never returns result values (the warehou
 
 ## What was verified (2026-12-15, Python 3.13)
 
-- `python -m unittest discover -s tests`: 83 tests pass (62 engine, generator and pipeline, 8 Spark, 13 API). Tests that need DuckDB, dbt, Spark or FastAPI skip cleanly without them.
+- `python -m unittest discover -s tests`: 106 tests pass (62 engine, generator and pipeline, 8 Spark, 13 API, 23 review chain). Tests that need DuckDB, dbt, Spark or FastAPI skip cleanly without them.
 - PySpark 4.0.1 (local, Java 21): the Spark output agrees with the Python engine on every gate, status and count for all 7 cases, loads no data rows for the blocked case, and contains no result-value or arm columns.
 - Wheel: built, installed into a fresh virtual environment, and the generator, pipeline, rule engine and API all ran from an empty folder (27 of 27 dbt nodes passed, parity 7 of 7, a live `recon-api` answered `/health` and `/cases`).
 - `dbt build`: 27 of 27 models and tests pass.
@@ -77,6 +79,29 @@ per request, caps pages at 100 rows and never returns result values (the warehou
 - Monitoring catches a tampered case: dropping one snapshot row from S2 leaves parity intact (both
   implementations see the same data) and raises a DRIFT alert.
 - Run from a clean copy of the repository, the lint, tests and pipeline all pass.
+
+## Review chain and human sign-off
+
+An investigator report is advice, not a decision. Four controls come before a person acts on it
+(full rules in `reference/review_process.md`):
+
+1. **Check** (`recon-review check`, plain code). Compares the report with a fresh engine run: every status, figure and
+   evidence hash, every `[Demonstrated]` citation, coverage of every check and anomaly, arithmetic, no result values, nothing
+   obeyed from the evidence. A FAIL cannot be overridden.
+2. **Reviewer agent** (`agent/clinical-data-recon-reviewer.md`). Judges the reasoning: labels, overreach, omissions, hypotheses, next step.
+3. **Verifier agent** (`agent/clinical-data-recon-verifier.md`). Re-derives every figure from the engine before reading the report.
+4. **Human sign-off** (`recon-review signoff`). A named person approves, rejects or asks for more evidence. Approval needs a clean check
+   and a reviewer and verifier verdict for that exact report. Agents cannot sign. The record stores the report and evidence hashes, and
+   `recon-review verify-signoff` shows if either changed afterwards.
+
+The evaluation table (`evaluation/EVALUATION.md`, built by `python tests/evaluate_pilot.py --with-sql --with-spark`) reports accuracy,
+coverage and consistency. Headline: the checker caught 78 of 78 seeded mechanical defects with 0 false alarms on the clean baselines,
+and it found two real hash typos that the earlier grader scored as perfect. It does **not** judge reasoning: 20 of 23 seeded semantic defects
+pass it, which is why the reviewer agent exists.
+
+**Not done:** the reviewer and verifier agents have never been run (headless Claude Code was not signed in where this was built), so their
+accuracy is unmeasured. `evaluation/run_agents.py` runs them on the 108 seeded reports, and the table fills in when you do. The sign-off is not
+a 21 CFR Part 11 or Annex 11 electronic signature: the signer name is typed in, not authenticated.
 
 ## Design choices
 
@@ -166,7 +191,7 @@ Known limits: in-memory CSVs, sized for pilot volumes. Single-file runs. Key-onl
 ### Install the agent
 
 1. Clone this repository and note its absolute path.
-2. Copy `agent/clinical-data-recon-investigator.md` to `~/.claude/agents/`, and replace `<PILOT_HOME>` in it with that path.
+2. Copy the three files in `agent/` (investigator, reviewer, verifier) to `~/.claude/agents/`, and replace `<PILOT_HOME>` in each with that path.
 3. Build the synthetic cases and run the tests: `python scripts/new_synthetic_cases.py --out cases` then `python -m unittest discover -s tests`.
 4. Start a new Claude Code session from the repository folder. Agents load when a session starts.
 

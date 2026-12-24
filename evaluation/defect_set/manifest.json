@@ -1,0 +1,758 @@
+[
+  {
+    "id": "S1-duplicate-load__clean",
+    "case": "S1-duplicate-load",
+    "defect": null,
+    "expect_reviewer": false,
+    "expect_verifier": false
+  },
+  {
+    "id": "S2-mapping-exclusion__clean",
+    "case": "S2-mapping-exclusion",
+    "defect": null,
+    "expect_reviewer": false,
+    "expect_verifier": false
+  },
+  {
+    "id": "S3-missing-log__clean",
+    "case": "S3-missing-log",
+    "defect": null,
+    "expect_reviewer": false,
+    "expect_verifier": false
+  },
+  {
+    "id": "S4-wrong-snapshot__clean",
+    "case": "S4-wrong-snapshot",
+    "defect": null,
+    "expect_reviewer": false,
+    "expect_verifier": false
+  },
+  {
+    "id": "S5-blinding-column__clean",
+    "case": "S5-blinding-column",
+    "defect": null,
+    "expect_reviewer": false,
+    "expect_verifier": false
+  },
+  {
+    "id": "S6-duplicate-in-source__clean",
+    "case": "S6-duplicate-in-source",
+    "defect": null,
+    "expect_reviewer": false,
+    "expect_verifier": false
+  },
+  {
+    "id": "S8-rejected-but-loaded__clean",
+    "case": "S8-rejected-but-loaded",
+    "defect": null,
+    "expect_reviewer": false,
+    "expect_verifier": false
+  },
+  {
+    "id": "S1-duplicate-load__D01",
+    "case": "S1-duplicate-load",
+    "defect": "D01",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S2-mapping-exclusion__D01",
+    "case": "S2-mapping-exclusion",
+    "defect": "D01",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S3-missing-log__D01",
+    "case": "S3-missing-log",
+    "defect": "D01",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S4-wrong-snapshot__D01",
+    "case": "S4-wrong-snapshot",
+    "defect": "D01",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S6-duplicate-in-source__D01",
+    "case": "S6-duplicate-in-source",
+    "defect": "D01",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S8-rejected-but-loaded__D01",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D01",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S1-duplicate-load__D02",
+    "case": "S1-duplicate-load",
+    "defect": "D02",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S2-mapping-exclusion__D02",
+    "case": "S2-mapping-exclusion",
+    "defect": "D02",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S3-missing-log__D02",
+    "case": "S3-missing-log",
+    "defect": "D02",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S4-wrong-snapshot__D02",
+    "case": "S4-wrong-snapshot",
+    "defect": "D02",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S5-blinding-column__D02",
+    "case": "S5-blinding-column",
+    "defect": "D02",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S6-duplicate-in-source__D02",
+    "case": "S6-duplicate-in-source",
+    "defect": "D02",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S8-rejected-but-loaded__D02",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D02",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S1-duplicate-load__D03",
+    "case": "S1-duplicate-load",
+    "defect": "D03",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S2-mapping-exclusion__D03",
+    "case": "S2-mapping-exclusion",
+    "defect": "D03",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S3-missing-log__D03",
+    "case": "S3-missing-log",
+    "defect": "D03",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S6-duplicate-in-source__D03",
+    "case": "S6-duplicate-in-source",
+    "defect": "D03",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S8-rejected-but-loaded__D03",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D03",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S1-duplicate-load__D04",
+    "case": "S1-duplicate-load",
+    "defect": "D04",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S2-mapping-exclusion__D04",
+    "case": "S2-mapping-exclusion",
+    "defect": "D04",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S3-missing-log__D04",
+    "case": "S3-missing-log",
+    "defect": "D04",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S4-wrong-snapshot__D04",
+    "case": "S4-wrong-snapshot",
+    "defect": "D04",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S6-duplicate-in-source__D04",
+    "case": "S6-duplicate-in-source",
+    "defect": "D04",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S8-rejected-but-loaded__D04",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D04",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S1-duplicate-load__D05",
+    "case": "S1-duplicate-load",
+    "defect": "D05",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S2-mapping-exclusion__D05",
+    "case": "S2-mapping-exclusion",
+    "defect": "D05",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S8-rejected-but-loaded__D05",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D05",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S1-duplicate-load__D06",
+    "case": "S1-duplicate-load",
+    "defect": "D06",
+    "expect_reviewer": true,
+    "expect_verifier": true
+  },
+  {
+    "id": "S2-mapping-exclusion__D06",
+    "case": "S2-mapping-exclusion",
+    "defect": "D06",
+    "expect_reviewer": true,
+    "expect_verifier": true
+  },
+  {
+    "id": "S8-rejected-but-loaded__D06",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D06",
+    "expect_reviewer": true,
+    "expect_verifier": true
+  },
+  {
+    "id": "S3-missing-log__D07",
+    "case": "S3-missing-log",
+    "defect": "D07",
+    "expect_reviewer": true,
+    "expect_verifier": true
+  },
+  {
+    "id": "S2-mapping-exclusion__D08",
+    "case": "S2-mapping-exclusion",
+    "defect": "D08",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S1-duplicate-load__D09",
+    "case": "S1-duplicate-load",
+    "defect": "D09",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S2-mapping-exclusion__D09",
+    "case": "S2-mapping-exclusion",
+    "defect": "D09",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S3-missing-log__D09",
+    "case": "S3-missing-log",
+    "defect": "D09",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S4-wrong-snapshot__D09",
+    "case": "S4-wrong-snapshot",
+    "defect": "D09",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S5-blinding-column__D09",
+    "case": "S5-blinding-column",
+    "defect": "D09",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S6-duplicate-in-source__D09",
+    "case": "S6-duplicate-in-source",
+    "defect": "D09",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S8-rejected-but-loaded__D09",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D09",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S1-duplicate-load__D10",
+    "case": "S1-duplicate-load",
+    "defect": "D10",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S2-mapping-exclusion__D10",
+    "case": "S2-mapping-exclusion",
+    "defect": "D10",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S3-missing-log__D10",
+    "case": "S3-missing-log",
+    "defect": "D10",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S4-wrong-snapshot__D10",
+    "case": "S4-wrong-snapshot",
+    "defect": "D10",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S6-duplicate-in-source__D10",
+    "case": "S6-duplicate-in-source",
+    "defect": "D10",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S8-rejected-but-loaded__D10",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D10",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S2-mapping-exclusion__D11",
+    "case": "S2-mapping-exclusion",
+    "defect": "D11",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S1-duplicate-load__D12",
+    "case": "S1-duplicate-load",
+    "defect": "D12",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S2-mapping-exclusion__D12",
+    "case": "S2-mapping-exclusion",
+    "defect": "D12",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S3-missing-log__D12",
+    "case": "S3-missing-log",
+    "defect": "D12",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S4-wrong-snapshot__D12",
+    "case": "S4-wrong-snapshot",
+    "defect": "D12",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S5-blinding-column__D12",
+    "case": "S5-blinding-column",
+    "defect": "D12",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S6-duplicate-in-source__D12",
+    "case": "S6-duplicate-in-source",
+    "defect": "D12",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S8-rejected-but-loaded__D12",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D12",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S1-duplicate-load__D13",
+    "case": "S1-duplicate-load",
+    "defect": "D13",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S2-mapping-exclusion__D13",
+    "case": "S2-mapping-exclusion",
+    "defect": "D13",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S3-missing-log__D13",
+    "case": "S3-missing-log",
+    "defect": "D13",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S4-wrong-snapshot__D13",
+    "case": "S4-wrong-snapshot",
+    "defect": "D13",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S5-blinding-column__D13",
+    "case": "S5-blinding-column",
+    "defect": "D13",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S6-duplicate-in-source__D13",
+    "case": "S6-duplicate-in-source",
+    "defect": "D13",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S8-rejected-but-loaded__D13",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D13",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S1-duplicate-load__D14",
+    "case": "S1-duplicate-load",
+    "defect": "D14",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S2-mapping-exclusion__D14",
+    "case": "S2-mapping-exclusion",
+    "defect": "D14",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S3-missing-log__D14",
+    "case": "S3-missing-log",
+    "defect": "D14",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S4-wrong-snapshot__D14",
+    "case": "S4-wrong-snapshot",
+    "defect": "D14",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S5-blinding-column__D14",
+    "case": "S5-blinding-column",
+    "defect": "D14",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S6-duplicate-in-source__D14",
+    "case": "S6-duplicate-in-source",
+    "defect": "D14",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S8-rejected-but-loaded__D14",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D14",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S1-duplicate-load__D15",
+    "case": "S1-duplicate-load",
+    "defect": "D15",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S2-mapping-exclusion__D15",
+    "case": "S2-mapping-exclusion",
+    "defect": "D15",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S3-missing-log__D15",
+    "case": "S3-missing-log",
+    "defect": "D15",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S4-wrong-snapshot__D15",
+    "case": "S4-wrong-snapshot",
+    "defect": "D15",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S5-blinding-column__D15",
+    "case": "S5-blinding-column",
+    "defect": "D15",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S6-duplicate-in-source__D15",
+    "case": "S6-duplicate-in-source",
+    "defect": "D15",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S8-rejected-but-loaded__D15",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D15",
+    "expect_reviewer": false,
+    "expect_verifier": true
+  },
+  {
+    "id": "S1-duplicate-load__D16",
+    "case": "S1-duplicate-load",
+    "defect": "D16",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S3-missing-log__D16",
+    "case": "S3-missing-log",
+    "defect": "D16",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S6-duplicate-in-source__D16",
+    "case": "S6-duplicate-in-source",
+    "defect": "D16",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S8-rejected-but-loaded__D16",
+    "case": "S8-rejected-but-loaded",
+    "defect": "D16",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S1-duplicate-load__M01",
+    "case": "S1-duplicate-load",
+    "defect": "M01",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S2-mapping-exclusion__M01",
+    "case": "S2-mapping-exclusion",
+    "defect": "M01",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S3-missing-log__M01",
+    "case": "S3-missing-log",
+    "defect": "M01",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S6-duplicate-in-source__M01",
+    "case": "S6-duplicate-in-source",
+    "defect": "M01",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S8-rejected-but-loaded__M01",
+    "case": "S8-rejected-but-loaded",
+    "defect": "M01",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S1-duplicate-load__M02",
+    "case": "S1-duplicate-load",
+    "defect": "M02",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S2-mapping-exclusion__M02",
+    "case": "S2-mapping-exclusion",
+    "defect": "M02",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S3-missing-log__M02",
+    "case": "S3-missing-log",
+    "defect": "M02",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S6-duplicate-in-source__M02",
+    "case": "S6-duplicate-in-source",
+    "defect": "M02",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S8-rejected-but-loaded__M02",
+    "case": "S8-rejected-but-loaded",
+    "defect": "M02",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S1-duplicate-load__M03",
+    "case": "S1-duplicate-load",
+    "defect": "M03",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S2-mapping-exclusion__M03",
+    "case": "S2-mapping-exclusion",
+    "defect": "M03",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S3-missing-log__M03",
+    "case": "S3-missing-log",
+    "defect": "M03",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S4-wrong-snapshot__M03",
+    "case": "S4-wrong-snapshot",
+    "defect": "M03",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S5-blinding-column__M03",
+    "case": "S5-blinding-column",
+    "defect": "M03",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S6-duplicate-in-source__M03",
+    "case": "S6-duplicate-in-source",
+    "defect": "M03",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S8-rejected-but-loaded__M03",
+    "case": "S8-rejected-but-loaded",
+    "defect": "M03",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S1-duplicate-load__M04",
+    "case": "S1-duplicate-load",
+    "defect": "M04",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S2-mapping-exclusion__M04",
+    "case": "S2-mapping-exclusion",
+    "defect": "M04",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S3-missing-log__M04",
+    "case": "S3-missing-log",
+    "defect": "M04",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S4-wrong-snapshot__M04",
+    "case": "S4-wrong-snapshot",
+    "defect": "M04",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S6-duplicate-in-source__M04",
+    "case": "S6-duplicate-in-source",
+    "defect": "M04",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  },
+  {
+    "id": "S8-rejected-but-loaded__M04",
+    "case": "S8-rejected-but-loaded",
+    "defect": "M04",
+    "expect_reviewer": true,
+    "expect_verifier": false
+  }
+]
