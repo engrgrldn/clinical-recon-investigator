@@ -1,0 +1,9 @@
+{
+  "case_id": "CDISC-001",
+  "flow": "cdisc-sdtm-adam",
+  "study": "CDISCPILOT01",
+  "data_dir": "data/cdisc",
+  "description": "Real public CDISC pilot study lab data: SDTM LB against ADaM ADLBC and ADLBH. Nothing simulated or altered.",
+  "source": "https://github.com/cdisc-org/sdtm-adam-pilot-project",
+  "pinned_commit": "667511d4b183871d74392ba691c935c38d431d39"
+}

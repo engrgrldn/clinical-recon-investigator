@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-26: v2.3.0 - CDISC-001, a flow on real public data
+- New `clinical_recon/cdisc.py` and the `recon-cdisc` command. It compares the real SDTM LB dataset of the public CDISC pilot study (CDISCPILOT01, repo `cdisc-org/sdtm-adam-pilot-project`, commit `667511d`) with the real ADaM ADLBC and ADLBH datasets. Nothing is simulated and no defect is injected. Files are pinned by SHA-256 and a file that fails verification is discarded.
+- New checks: ID-02, BLIND-01 (INFO), CNT-01, DUP-01/02, TRC-01/02/03, KEY-01, PRO-01, POP-01, SCP-01. See `reference/validated_rules.md`.
+- Result on the pinned files: all 74,264 ADLBC rows and 49,932 ADLBH rows trace to an SDTM record and agree on result, range flag, visit number and test code. 36 chemistry and 48 haematology SDTM records have no ADaM record (KEY-01 FAIL). The reason is **not established**: a pattern is reported and any cause stays a hypothesis.
+- Data rules: the files are CDISC's, "as is". They are never modified and never committed (`data/` is gitignored). Fetch them with `python -m clinical_recon.cdisc fetch`. Result values are never printed or stored. Treatment columns are dropped on reading and never used.
+- `recon-review check` and the three agents accept case `cases_real/CDISC-001`. The investigator, reviewer and verifier agents have **not** been run on it.
+- Checker fix: a list size could be added to or subtracted from a large count, so a report figure one away from a real count (59581 beside 59580) passed. Size-only values now combine only with small figures. The SYN-001 evaluation is unchanged.
+- Tests: 118 (12 new). 9 are skipped without pandas and the downloaded data. The SYN-001 evaluation table is not extended to CDISC-001.
+- Not done: dbt, Spark, API and Airflow do not read CDISC-001, CI does not fetch the data, Docker and Databricks remain unverified.
+
 ## 2026-12-24: v2.2.0 - review chain, human sign-off, evaluation table
 - New `clinical_recon/review.py` and the `recon-review` command: mechanical report checker (check codes S, H, E, N, F, U, I, V, X), verdict recording, human sign-off bound to the report and evidence SHA-256, sign-off verification, status.
 - New agents: `agent/clinical-data-recon-reviewer.md` (reasoning and labels) and `agent/clinical-data-recon-verifier.md` (re-derives figures first). Read-only, JSON verdict only. Not run.

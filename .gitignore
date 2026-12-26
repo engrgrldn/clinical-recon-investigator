@@ -2,6 +2,7 @@
 backups/
 tests/_work/
 cases/*/investigation/
+cases_real/*/investigation/
 
 # Synthetic cases are rebuilt byte-for-byte by scripts/new_synthetic_cases.py (seed 20261117)
 cases/
@@ -26,3 +27,4 @@ dbt_recon/logs/
 dbt_recon/dbt_packages/
 logs/*.jsonl
 dbt_recon/.user.yml
+data/

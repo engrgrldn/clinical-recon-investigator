@@ -51,3 +51,24 @@ With `--audit`, the script writes `investigation/findings_<UTC>.json` next to th
 | `statement` | Check title, status, numeric/boolean counts and the fixed check note. Never record keys or result values. |
 | `evidence` | `{role, file, sha256}` for the present files that the check uses. |
 | `spec_id`, `spec_version`, `tool_version`, `executed_utc`, `audit_copy`, `superseded_by` | Provenance. `superseded_by` is null. |
+
+
+## CDISC-001: real public data (SDTM LB against ADaM ADLBC and ADLBH)
+
+Tool: `clinical_recon/cdisc.py` v1.0.0 (`recon-cdisc check`). Data: the CDISC pilot study CDISCPILOT01 at commit `667511d`, files pinned by SHA-256. **Real data, nothing simulated or altered.** These checks are pilot checks and are not validated under GxP. Results are compared in memory and never output. Treatment columns are dropped on reading.
+
+| ID | Rule | What it demonstrates |
+|---|---|---|
+| ID-02 | Every evidence file is present and its SHA-256 equals the pinned value. On FAIL: `COMPARISON_NOT_ESTABLISHED`, no other check runs | That the comparison uses the files the pin names |
+| BLIND-01 | INFO only. The ADaM files contain treatment columns, which are dropped on reading | That treatment columns were not used. The study is public and unblinded, so this is not a block |
+| CNT-01 | Row and subject counts, SDTM rows by category | Size of each dataset |
+| DUP-01 / DUP-02 | SDTM key `USUBJID + LBSEQ` unique. ADaM key `USUBJID + PARAMCD + AVISIT + LBSEQ` unique (from the define.xml DomainKeys) | Duplicates in either dataset |
+| TRC-01 | Every ADaM record has an SDTM LB record with the same `USUBJID + LBSEQ`, in the expected category (CHEMISTRY for ADLBC, HEMATOLOGY for ADLBH) | Traceability from analysis to source |
+| TRC-02 | On traced records, `LBSTRESN`, `LBNRIND`, `VISITNUM` agree and `PARAMCD` (without a leading underscore) equals `LBTESTCD` | That the analysis records carry the source values |
+| TRC-03 | INFO. Parameter rows, underscore-parameter rows, source records used by more than one row, and the visits of the reused records | **Structure only. A pattern is not a cause.** |
+| KEY-01 | SDTM records in a covered category that no ADaM row of the paired dataset traces to | Source records absent from the analysis dataset |
+| PRO-01 | INFO. Subjects, tests and visits of those KEY-01 records | **Pattern only. A pattern is not a cause.** |
+| POP-01 | INFO. Subject counts in DM, LB and the ADaM datasets and the overlaps | Population coverage |
+| SCP-01 | INFO. SDTM records in categories with no ADaM lab dataset in scope (urinalysis, other, blank) | What this comparison does not cover |
+
+Not covered: ADLBHY (no `LBSEQ`), the other SDTM domains, units conversion rules, and the analysis plan. The dbt, Spark and API layers do not read this flow.

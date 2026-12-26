@@ -23,6 +23,7 @@ import csv
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -31,7 +32,7 @@ from pathlib import Path
 
 from clinical_recon import settings
 
-CHECK_ID = re.compile(r"\b(?:BLIND|ID|CNT|DUP|KEY|REJ|PRO|MAP|LOG)-\d{2}\b")
+CHECK_ID = re.compile(r"\b(?:BLIND|ID|CNT|DUP|KEY|REJ|PRO|MAP|LOG|TRC|POP|SCP)-\d{2}\b")
 SECTIONS = ["Exception", "Evidence", "Finding", "Uncertainty", "Next step"]
 FOOTER = "No records, mappings, QC statuses or issues were changed by this investigation."
 ROW = re.compile(r"^\|\s*([A-Z]+-\d{2})\s*\|\s*([A-Z_]+)\s*\|\s*(.*?)\s*\|?\s*$")
@@ -41,7 +42,7 @@ ARITH = [
 ]
 # Tokens that contain digits but are not figures: removed before numbers are read.
 NOISE = re.compile(
-    r"[A-Z]+-\d{2}\b|LB-\d{8}-\d{2}|REC-CNT-\d+|SYN-?001[\w|\-]*|RECON-SPEC[\w\-]*|\bv\d+(?:\.\d+)*\b"
+    r"[A-Z]+-\d{2}\b|CDISCPILOT01(?:@[0-9a-f]+)?|LB-\d{8}-\d{2}|REC-CNT-\d+|SYN-?001[\w|\-]*|RECON-SPEC[\w\-]*|\bv\d+(?:\.\d+)*\b"
     r"|\d{4}-\d{2}-\d{2}(?:T[\d:]+Z?)?|\b[0-9a-f]{12,64}\b|\S+\.(?:csv|json|log|md)\b|\bB\d{2}\b|\bACC\d+\b"
     r"|\d{8}T\d{6}Z|\bSHA-256\b|\bUTF-8\b")
 ACTION = re.compile(
@@ -73,7 +74,13 @@ def sha256_file(path):
 
 
 def run_engine(case_dir):
-    """Run the rule engine without --audit, so nothing is written."""
+    """Run the rule engine without --audit, so nothing is written. CDISC-001 uses its own module."""
+    mf = Path(case_dir) / "manifest.json"
+    if mf.exists():
+        m = json.loads(mf.read_text(encoding="utf-8"))
+        if m.get("flow") == "cdisc-sdtm-adam":
+            from clinical_recon import cdisc
+            return cdisc.run_check(os.environ.get("RECON_CDISC_DATA") or settings.asset(m["data_dir"]))
     p = subprocess.run([sys.executable, "-I", str(settings.engine_script()), "--case-dir", str(case_dir)],
                        capture_output=True, text=True)
     if p.returncode != 0:
@@ -88,27 +95,42 @@ def _flat_ints(o, out):
         return
     if isinstance(o, int):
         out.add(abs(o))
+        REAL.add(abs(o))
     elif isinstance(o, float):
         pass
     elif isinstance(o, str):
         if o.lstrip("-").isdigit():
             out.add(abs(int(o)))
+            REAL.add(abs(int(o)))
     elif isinstance(o, dict):
         out.add(len(o))
+        LENGTHS.add(len(o))
         for k, v in o.items():
             if str(k).isdigit():
                 out.add(int(k))
+                REAL.add(int(k))
             _flat_ints(v, out)
     elif isinstance(o, list):
         out.add(len(o))
+        LENGTHS.add(len(o))
         for v in o:
             _flat_ints(v, out)
 
 
+# Sizes of lists and dicts in the engine output. A report may legitimately say "3 of 18" using a list size, but a size of 1
+# must not turn a real 59580 into an accepted 59581 or 59579. So a size-only value is an operand only with small figures.
+LENGTHS = set()
+REAL = set()
+SMALL = 100
+
+
 def _derived(pool):
+    size_only = LENGTHS - REAL
     base = sorted(pool)[:40]
     out = set(pool)
     for a, b in combinations(base, 2):
+        if (a in size_only and b > SMALL) or (b in size_only and a > SMALL):
+            continue
         out.add(a + b)
         out.add(abs(a - b))
     return out
@@ -211,7 +233,10 @@ def check_report(text, engine, case_dir=None):
 
     # --- numbers: every figure must come from the check it sits beside (or the QC block), or be a sum or difference of those
     qc = engine.get("qc_result")
+    LENGTHS.clear()
+    REAL.clear()
     qc_pool = {abs(engine.get("rows_read") or 0)}
+    REAL.update(qc_pool)
     if qc:
         _flat_ints(qc, qc_pool)
     local = {}

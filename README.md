@@ -103,6 +103,31 @@ pass it, which is why the reviewer agent exists.
 accuracy is unmeasured. `evaluation/run_agents.py` runs them on the 108 seeded reports, and the table fills in when you do. The sign-off is not
 a 21 CFR Part 11 or Annex 11 electronic signature: the signer name is typed in, not authenticated.
 
+## CDISC-001: real public data, no synthetic records
+
+`clinical_recon/cdisc.py` reconciles the real SDTM LB dataset of the public CDISC pilot study (CDISCPILOT01) with its real ADaM ADLBC and ADLBH datasets. Nothing is simulated and nothing is injected.
+
+```
+pip install -e ".[cdisc]"
+python -m clinical_recon.cdisc fetch --dest data/cdisc      # downloads and SHA-256 verifies six files
+python -m clinical_recon.cdisc check --data-dir data/cdisc  # counts, keys and labels only
+python -m clinical_recon.review check --case-dir cases_real/CDISC-001 --report report.md
+```
+
+| Result on the pinned files | Count |
+|---|---|
+| SDTM LB rows / subjects | 59,580 / 254 |
+| ADLBC rows traced to SDTM, differences in result, range flag, visit or test code | 74,264, 0 |
+| ADLBH rows traced to SDTM, differences | 49,932, 0 |
+| SDTM chemistry records with no ADaM record | 36 (2 subjects) |
+| SDTM haematology records with no ADaM record | 48 (4 subjects) |
+
+The 36 and 48 records follow a pattern (visits such as "AMBUL ECG REMOVAL", "RETRIEVAL" and "BASELINE"). **The cause is not established.** It needs the analysis plan.
+
+Rules for this data. The files are CDISC's, supplied "as is", and their terms forbid altering the data or presenting it as something else. The pilot therefore never modifies the files, never commits them (`data/` is gitignored, keep the repository private), never prints or stores a result value, and drops the treatment columns on reading. This flow uses 4 of the pilot's 6 files plus `README.md` and `define.xml` as pinned evidence. It is not a GxP-validated check.
+
+Not done: the investigator, reviewer and verifier agents have not been run on this flow, and dbt, Spark, the API and Airflow do not read it.
+
 ## Design choices
 
 - **Blinding first.** Only headers are read until the gate passes. A case with a prohibited column loads no data rows and its files are not even hashed.
