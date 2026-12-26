@@ -126,7 +126,7 @@ The 36 and 48 records follow a pattern (visits such as "AMBUL ECG REMOVAL", "RET
 
 Rules for this data. The files are CDISC's, supplied "as is", and their terms forbid altering the data or presenting it as something else. The pilot therefore never modifies the files, never commits them (`data/` is gitignored, keep the repository private), never prints or stores a result value, and drops the treatment columns on reading. This flow uses 4 of the pilot's 6 files plus `README.md` and `define.xml` as pinned evidence. It is not a GxP-validated check.
 
-Not done: the investigator, reviewer and verifier agents have not been run on this flow, and dbt, Spark, the API and Airflow do not read it.
+The investigator, reviewer and verifier agents have each run once on this flow (`evaluation/agent_runs/CDISC-001__*`). No human sign-off is recorded. Not done: dbt, Spark, the API and Airflow do not read it.
 
 ## Design choices
 

@@ -35,7 +35,9 @@ from clinical_recon import settings
 CHECK_ID = re.compile(r"\b(?:BLIND|ID|CNT|DUP|KEY|REJ|PRO|MAP|LOG|TRC|POP|SCP)-\d{2}\b")
 SECTIONS = ["Exception", "Evidence", "Finding", "Uncertainty", "Next step"]
 FOOTER = "No records, mappings, QC statuses or issues were changed by this investigation."
-ROW = re.compile(r"^\|\s*([A-Z]+-\d{2})\s*\|\s*([A-Z_]+)\s*\|\s*(.*?)\s*\|?\s*$")
+ROW = re.compile(r"^\|\s*\**([A-Z]+-\d{2})\**\s*\|\s*\**([A-Z_]+)\**\s*\|\s*(.*?)\s*\|?\s*$")
+# 59,580 is the figure 59580. Without this the checker reads it as 59 and 580.
+THOUSANDS = re.compile(r"(?<![\w,.])\d{1,3}(?:,\d{3})+(?![\w]|,\d)")
 ARITH = [
     re.compile(r"(?<![\w.])(\d+)\s*([+\-\u2212])\s*(\d+)\s*=\s*(-?\d+)(?![\w.])"),
     re.compile(r"(?<![\w.])(\d+)\s+[A-Za-z_]+\s*([+\-\u2212])\s*(\d+)\s+[A-Za-z_]+\s*=\s*(-?\d+)(?![\w.])"),
@@ -162,6 +164,7 @@ def check_report(text, engine, case_dir=None):
     A figure in an Evidence row or the Exception section must come straight from the engine output (FAIL).
     A figure in a Finding line may also be a sum or difference of engine figures, and only warns.
     """
+    text = THOUSANDS.sub(lambda mo: mo.group().replace(",", ""), text)
     findings = []
 
     def add(sev, code, msg):
@@ -193,7 +196,7 @@ def check_report(text, engine, case_dir=None):
     st = re.search(r"^Overall check status: (\S+)\s*$", text, re.M)
     if not cov(bool(st) and st.group(1) == overall):
         add("FAIL", "H02", f"Overall status is {st.group(1) if st else 'missing'} in the report, {overall} in the engine output")
-    run = re.search(r"\bRun (\S+) \((\d{4}-\d{2}-\d{2})\)", text)
+    run = re.search(r"\bRun (\S+) \(", text)
     if not cov(bool(run) and run.group(1) == engine["run_id"]):
         add("FAIL", "H03", f"Run ID {run.group(1) if run else 'missing'} in the report, {engine['run_id']} in the engine output")
     tool = re.search(r"Tool \S+ v(\S+)", text)

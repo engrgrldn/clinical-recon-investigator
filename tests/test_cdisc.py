@@ -154,6 +154,19 @@ class RealData(unittest.TestCase):
             self.assertIsNotNone(bad, fn.__name__)
             self.assertTrue(any(f["severity"] == "FAIL" for f in review.check_report(bad, eng, CASE)["findings"]), fn.__name__)
 
+    def test_agent_style_formatting_is_read(self):
+        """The investigator agent writes 59,580 with a comma and **FAIL** in bold, and a run header with no date."""
+        import re
+        eng = review.run_engine(CASE)
+        text = render(eng)
+        text = re.sub(r"\b(\d{1,3})(\d{3})\b", r"\1,\2", text)
+        text = text.replace("| FAIL |", "| **FAIL** |")
+        text = re.sub(r"\(2026-12-26\)", "(commit pin, no load run date)", text)
+        res = review.check_report(text, eng, CASE)
+        self.assertEqual([f for f in res["findings"] if f["severity"] == "FAIL"], [])
+        bad = text.replace("59,580", "59,581")
+        self.assertTrue(any(f["code"] == "N01" and f["severity"] == "FAIL" for f in review.check_report(bad, eng, CASE)["findings"]))
+
     def test_audit_copy_is_new_and_never_overwritten(self):
         import io
         import contextlib
