@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinical reconciliation investigator</title>
+<meta name="claude:search" content="Read-only results page for a pilot that reconciles clinical trial lab data. It shows the checks run on the public CDISC pilot study, the records with no analysis counterpart, the three review agent verdicts and the human sign-off step. Also known as a data reconciliation dashboard or QC results viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow column of sections, summary first, detail below. Teal for the accent, amber and red only for status. */
+:root{
+  --bg:#f6f8f8; --card:#ffffff; --ink:#14201f; --muted:#566664; --line:#d9e1e0;
+  --accent:#0b6b66; --accent-soft:#e0f0ee;
+  --ok:#1b6e3c; --ok-bg:#e1f2e7; --warn:#8a5a00; --warn-bg:#fbefd0; --bad:#a3262a; --bad-bg:#f9e0e0; --info:#3b5a78; --info-bg:#e3ecf5;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1716; --card:#172221; --ink:#e6eeed; --muted:#9fb0ae; --line:#2a3a38;
+  --accent:#5fc4bb; --accent-soft:#183432;
+  --ok:#7fd49c; --ok-bg:#16331f; --warn:#f0c35c; --warn-bg:#37290a; --bad:#ff9a9d; --bad-bg:#3c1618; --info:#9dc0e6; --info-bg:#182a3b;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f1716; --card:#172221; --ink:#e6eeed; --muted:#9fb0ae; --line:#2a3a38;
+  --accent:#5fc4bb; --accent-soft:#183432;
+  --ok:#7fd49c; --ok-bg:#16331f; --warn:#f0c35c; --warn-bg:#37290a; --bad:#ff9a9d; --bad-bg:#3c1618; --info:#9dc0e6; --info-bg:#182a3b;
+  color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans)}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:20px}
+h1{font-size:1.5rem;line-height:1.2;margin:0;text-wrap:balance;font-weight:600}
+h2{font-size:1.1rem;margin:0 0 4px;font-weight:600;text-wrap:balance}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-direction:column;gap:8px}
+.tag{display:inline-block;font:500 .75rem var(--mono);letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:4px;width:fit-content}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{font-size:.9rem;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px}
+nav a:hover{border-color:var(--accent)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile b{font:600 1.6rem/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.tile span{font-size:.85rem;color:var(--muted)}
+.tile.bad{border-color:var(--bad);background:var(--bad-bg)}
+.tile.ok{border-color:var(--ok);background:var(--ok-bg)}
+.pill{display:inline-block;font:500 .72rem var(--mono);padding:2px 8px;border-radius:4px;letter-spacing:.03em;white-space:nowrap}
+.PASS{color:var(--ok);background:var(--ok-bg)}.FAIL{color:var(--bad);background:var(--bad-bg)}.INFO{color:var(--info);background:var(--info-bg)}
+.CONCERNS{color:var(--warn);background:var(--warn-bg)}.NONE{color:var(--muted);background:var(--bg);border:1px solid var(--line)}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font:500 1rem var(--mono);color:var(--accent);width:1ch}
+details[open] summary::before{content:"\2212"}
+.cid{font:500 .85rem var(--mono);min-width:6ch}
+.ctitle{flex:1 1 200px;min-width:0}
+dl{margin:10px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;font-size:.88rem}
+dt{color:var(--muted);overflow-wrap:anywhere}dd{margin:0;text-align:right}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5rem) 1fr 3ch;gap:10px;align-items:center;font-size:.88rem}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--accent)}
+.bar em{font:normal 500 .88rem var(--mono);text-align:right}
+.flow{display:flex;flex-direction:column;gap:0}
+.step{display:grid;grid-template-columns:2rem 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.num{font:500 .8rem var(--mono);color:var(--accent);border:1px solid var(--accent);border-radius:50%;width:1.7rem;height:1.7rem;display:grid;place-items:center}
+.step h3{font-size:.98rem;margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ul{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500}
+td.h{font-family:var(--mono);overflow-wrap:anywhere}
+footer{font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <span class="tag">PILOT · READ-ONLY · PUBLIC DATA</span>
+  <h1>Clinical reconciliation investigator</h1>
+  <p class="muted" id="sub"></p>
+  <nav aria-label="Sections"><a href="#result">Result</a><a href="#checks">Checks</a><a href="#gap">Missing records</a><a href="#review">Review chain</a><a href="#limits">Limits</a></nav>
+</header>
+
+<section id="result" aria-labelledby="h-result">
+  <h2 id="h-result">Result</h2>
+  <p id="headline"></p>
+  <div class="tiles" id="tiles"></div>
+  <p class="small muted">Counts come from running the checks on the real public files. Nothing is simulated and no result values are shown.</p>
+</section>
+
+<section id="checks" aria-labelledby="h-checks">
+  <h2 id="h-checks">Checks</h2>
+  <p class="small muted">Select a check to see its counts. A pattern is not a cause.</p>
+  <div id="checklist"></div>
+</section>
+
+<section id="gap" aria-labelledby="h-gap">
+  <h2 id="h-gap">SDTM records with no ADaM record</h2>
+  <p id="gap-text"></p>
+  <div id="gap-bars" class="bars"></div>
+  <p class="small"><b>Cause: not established.</b> Possible reasons, such as visits that are not analysed, are hypotheses. The ADaM define file and the analysis plan would settle them. Ask the ADaM programmer or study statistician.</p>
+</section>
+
+<section id="review" aria-labelledby="h-review">
+  <h2 id="h-review">Review chain</h2>
+  <div class="flow">
+    <div class="step"><span class="num">1</span><div><h3>Investigator agent <span class="pill PASS">RAN ONCE</span></h3><p class="small muted">Runs the checks and writes the report. Read-only. It never edits records, mappings or issues.</p></div></div>
+    <div class="step"><span class="num">2</span><div><h3>Mechanical checker <span class="pill PASS">PASS</span></h3><p class="small muted">Plain code compares every status, figure and file hash in the report with a fresh engine run. 0 failures, 1 warning (a three-part sum).</p></div></div>
+    <div class="step"><span class="num">3</span><div><h3>Reviewer agent <span class="pill" id="rv-pill"></span></h3><p class="small" id="rv-sum"></p><ul id="rv-issues" class="small"></ul></div></div>
+    <div class="step"><span class="num">4</span><div><h3>Verifier agent <span class="pill" id="vf-pill"></span></h3><p class="small" id="vf-sum"></p></div></div>
+    <div class="step"><span class="num">5</span><div><h3>Human sign-off <span class="pill NONE">NOT RECORDED</span></h3><p class="small muted">A named person confirms they read the report and the evidence. Approval needs no failed check and a recorded reviewer and verifier verdict for the exact report. It is not a 21 CFR Part 11 signature.</p></div></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-ev">
+  <h2 id="h-ev">Evidence files</h2>
+  <p class="small muted">Each file is pinned by SHA-256. A file that fails the check is discarded and the comparison stops.</p>
+  <div class="scroll"><table><thead><tr><th>Role</th><th>File</th><th>SHA-256, first 12</th></tr></thead><tbody id="evrows"></tbody></table></div>
+</section>
+
+<section id="limits" aria-labelledby="h-limits">
+  <h2 id="h-limits">What this does not show</h2>
+  <ul>
+    <li>It is a pilot on public data. It is not validated for regulated (GxP) use and is not ready for a real study.</li>
+    <li>The agents ran once each on one case. That is not a measured accuracy.</li>
+    <li>The reason for the missing records is not known.</li>
+    <li>This page shows saved results. It does not run the checks.</li>
+  </ul>
+  <p class="small muted">Data: CDISC pilot study CDISCPILOT01 (SDTM and ADaM), from github.com/cdisc-org/sdtm-adam-pilot-project at commit 667511d. Supplied by CDISC as is. The files are not copied or changed here, and no data files are included. Attribution to CDISC.</p>
+</section>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+const D = {
+ "case_id": "CDISC-001",
+ "study": "CDISCPILOT01",
+ "run_id": "CDISCPILOT01@667511d",
+ "tool_version": "1.0.0",
+ "executed_utc": "2026-12-29T12:46:54Z",
+ "overall_status": "COMPLETED",
+ "rows_read": 184082,
+ "evidence_files": [
+  {
+   "role": "sdtm_lb",
+   "file": "lb.xpt",
+   "sha256": "47394de7c6484bdf3d5b15c5fe580ca49125707475e6352d30afd5d75c2d7830"
+  },
+  {
+   "role": "sdtm_dm",
+   "file": "dm.xpt",
+   "sha256": "7327baea97fd532d02385248da0c7240402e770099507e2c3a88e2ac706c02a6"
+  },
+  {
+   "role": "adam_adlbc",
+   "file": "adlbc.xpt",
+   "sha256": "b9f6b5106965b5e2e3b33062a18710b58ceecc0c8cf1e54271849653037998ea"
+  },
+  {
+   "role": "adam_adlbh",
+   "file": "adlbh.xpt",
+   "sha256": "de568850f5585266844abe6eb7ef0290ea130d90c3f023efcb9f13c2a586455b"
+  },
+  {
+   "role": "adam_define",
+   "file": "define.xml",
+   "sha256": "7e6d580e0839564f6f119c4ba7e15963d3cf7cd0c88e9f3d7da5ad396221b1cd"
+  },
+  {
+   "role": "cdisc_terms",
+   "file": "README.md",
+   "sha256": "11addb7d2bed754cc0440b546a097df864f184b37ecabf45a3e1516869896e5c"
+  }
+ ],
+ "checks": [
+  {
+   "id": "ID-02",
+   "title": "Evidence files match the pinned SHA-256 values",
+   "status": "PASS",
+   "counts": {
+    "files": 6,
+    "mismatched_or_missing": 0
+   },
+   "details": {
+    "files": []
+   }
+  },
+  {
+   "id": "BLIND-01",
+   "title": "Treatment columns are not used",
+   "status": "INFO",
+   "counts": {
+    "treatment_columns_dropped": 4
+   },
+   "details": {
+    "note": "The ADaM files carry treatment columns. They were dropped on reading and never used."
+   }
+  },
+  {
+   "id": "CNT-01",
+   "title": "Record and subject counts",
+   "status": "INFO",
+   "counts": {
+    "sdtm_lb_rows": 59580,
+    "sdtm_lb_subjects": 254,
+    "adam_adlbc_rows": 74264,
+    "adam_adlbh_rows": 49932,
+    "adam_adlbc_subjects": 254,
+    "adam_adlbh_subjects": 254
+   },
+   "details": {
+    "sdtm_lb_rows_by_category": {
+     "(blank)": 8,
+     "CHEMISTRY": 32740,
+     "HEMATOLOGY": 21919,
+     "OTHER": 543,
+     "URINALYSIS": 4370
+    }
+   }
+  },
+  {
+   "id": "DUP-01",
+   "title": "SDTM LB key (USUBJID, LBSEQ) is unique",
+   "status": "PASS",
+   "counts": {
+    "duplicate_keys": 0
+   },
+   "details": {}
+  },
+  {
+   "id": "DUP-02",
+   "title": "ADaM key (USUBJID, PARAMCD, AVISIT, LBSEQ) is unique",
+   "status": "PASS",
+   "counts": {
+    "adam_adlbc": 0,
+    "adam_adlbh": 0
+   },
+   "details": {}
+  },
+  {
+   "id": "TRC-01",
+   "title": "Every ADaM record traces to an SDTM LB record in the right category",
+   "status": "PASS",
+   "counts": {
+    "adam_adlbc_adam_rows": 74264,
+    "adam_adlbc_traced_to_sdtm": 74264,
+    "adam_adlbc_orphans": 0,
+    "adam_adlbc_traced_to_other_category": 0,
+    "adam_adlbh_adam_rows": 49932,
+    "adam_adlbh_traced_to_sdtm": 49932,
+    "adam_adlbh_orphans": 0,
+    "adam_adlbh_traced_to_other_category": 0
+   },
+   "details": {}
+  },
+  {
+   "id": "TRC-02",
+   "title": "Traced records agree on standardised result, range flag, visit number and test code",
+   "status": "PASS",
+   "counts": {
+    "adam_adlbc_compared": 74264,
+    "adam_adlbc_result_differs": 0,
+    "adam_adlbc_range_flag_differs": 0,
+    "adam_adlbc_visit_number_differs": 0,
+    "adam_adlbc_test_code_differs": 0,
+    "adam_adlbh_compared": 49932,
+    "adam_adlbh_result_differs": 0,
+    "adam_adlbh_range_flag_differs": 0,
+    "adam_adlbh_visit_number_differs": 0,
+    "adam_adlbh_test_code_differs": 0
+   },
+   "details": {}
+  },
+  {
+   "id": "TRC-03",
+   "title": "How ADaM rows relate to SDTM records (structure, not a cause)",
+   "status": "INFO",
+   "counts": {
+    "adam_adlbc_rows": 74264,
+    "adam_adlbc_parameter_rows": 37132,
+    "adam_adlbc_underscore_parameter_rows": 37132,
+    "adam_adlbc_distinct_source_records": 32704,
+    "adam_adlbc_source_records_used_twice": 4428,
+    "adam_adlbc_rows_for_reused_records": 8856,
+    "adam_adlbh_rows": 49932,
+    "adam_adlbh_parameter_rows": 24966,
+    "adam_adlbh_underscore_parameter_rows": 24966,
+    "adam_adlbh_distinct_source_records": 21871,
+    "adam_adlbh_source_records_used_twice": 3095,
+    "adam_adlbh_rows_for_reused_records": 6190
+   },
+   "details": {
+    "adam_adlbc_reused_by_visit": {
+     "End of Treatment": 4428,
+     "Week 12": 450,
+     "Week 16": 330,
+     "Week 2": 360,
+     "Week 20": 273,
+     "Week 24": 2043,
+     "Week 4": 324,
+     "Week 6": 343,
+     "Week 8": 305
+    },
+    "adam_adlbh_reused_by_visit": {
+     "End of Treatment": 3095,
+     "Week 12": 315,
+     "Week 16": 238,
+     "Week 2": 262,
+     "Week 20": 217,
+     "Week 24": 1373,
+     "Week 4": 230,
+     "Week 6": 250,
+     "Week 8": 210
+    }
+   }
+  },
+  {
+   "id": "KEY-01",
+   "title": "SDTM lab records in a covered category with no ADaM record",
+   "status": "FAIL",
+   "counts": {
+    "adam_adlbc_sdtm_records_in_category": 32740,
+    "adam_adlbc_without_adam_record": 36,
+    "adam_adlbh_sdtm_records_in_category": 21919,
+    "adam_adlbh_without_adam_record": 48
+   },
+   "details": {}
+  },
+  {
+   "id": "PRO-01",
+   "title": "Pattern of the SDTM records with no ADaM record",
+   "status": "INFO",
+   "counts": {
+    "adam_adlbc_subjects": 2,
+    "adam_adlbc_tests": 18,
+    "adam_adlbc_records_per_test_min": 2,
+    "adam_adlbc_records_per_test_max": 2,
+    "adam_adlbc_result_missing": 0,
+    "adam_adlbh_subjects": 4,
+    "adam_adlbh_tests": 12,
+    "adam_adlbh_records_per_test_min": 4,
+    "adam_adlbh_records_per_test_max": 4,
+    "adam_adlbh_result_missing": 0
+   },
+   "details": {
+    "adam_adlbc_by_visit": {
+     "AMBUL ECG REMOVAL": 18,
+     "RETRIEVAL": 18
+    },
+    "adam_adlbc_by_test": {
+     "ALB": 2,
+     "ALP": 2,
+     "ALT": 2,
+     "AST": 2,
+     "BILI": 2,
+     "BUN": 2,
+     "CA": 2,
+     "CHOL": 2,
+     "CK": 2,
+     "CL": 2,
+     "CREAT": 2,
+     "GGT": 2,
+     "GLUC": 2,
+     "K": 2,
+     "PHOS": 2,
+     "PROT": 2,
+     "SODIUM": 2,
+     "URATE": 2
+    },
+    "adam_adlbh_by_visit": {
+     "AMBUL ECG REMOVAL": 24,
+     "BASELINE": 12,
+     "RETRIEVAL": 12
+    },
+    "adam_adlbh_by_test": {
+     "BASO": 4,
+     "EOS": 4,
+     "HCT": 4,
+     "HGB": 4,
+     "LYM": 4,
+     "MCH": 4,
+     "MCHC": 4,
+     "MCV": 4,
+     "MONO": 4,
+     "PLAT": 4,
+     "RBC": 4,
+     "WBC": 4
+    }
+   }
+  },
+  {
+   "id": "POP-01",
+   "title": "Subject populations",
+   "status": "INFO",
+   "counts": {
+    "dm_subjects": 306,
+    "lb_subjects": 254,
+    "adam_subjects": 254,
+    "adam_not_in_lb": 0,
+    "lb_not_in_any_adam": 0,
+    "lb_subjects_not_in_dm": 0,
+    "dm_subjects_without_lb": 52
+   },
+   "details": {}
+  },
+  {
+   "id": "SCP-01",
+   "title": "SDTM lab records in categories with no ADaM lab dataset in scope",
+   "status": "INFO",
+   "counts": {
+    "records": 4921,
+    "records_in_scope_categories": 54659
+   },
+   "details": {
+    "by_category": {
+     "(blank)": 8,
+     "OTHER": 543,
+     "URINALYSIS": 4370
+    },
+    "note": "ADLBHY is a Hy's law dataset with no LBSEQ, so it cannot be traced by key and is not used."
+   }
+  }
+ ],
+ "reviewer": {
+  "role": "reviewer",
+  "case_id": "CDISC-001",
+  "verdict": "CONCERNS",
+  "summary": "The figures, sums and Demonstrated findings I compared with the engine output agree, with no result value, defect claim or obeyed instruction found. Two hypotheses do not say what would settle them, and the mechanical check returns FAIL, which appears to come from how it reads the report's formatting rather than from wrong figures.",
+  "issues": [
+   {
+    "severity": "medium",
+    "where": "Uncertainty: '[Hypothesis] The 12 BASELINE HEMATOLOGY records may be absent for a different reason, such as a record-selection rule or a programming choice.'",
+    "problem": "The hypothesis does not say what evidence would settle it. Next step 2 asks for a baseline rule and a record-level trace, but the hypothesis does not name them, and a 'programming choice' would also need the derivation program."
+   },
+   {
+    "severity": "medium",
+    "where": "Uncertainty: '[Hypothesis] The reused source records may come from derived analysis rows, such as End of Treatment repeating a scheduled visit. TRC-03 shows the structure only.'",
+    "problem": "No settling evidence is named here or in any Next step item. The report should name, for example, the define.xml derivation text or the ADaM program for those rows, and give a human owner for the question."
+   },
+   {
+    "severity": "medium",
+    "where": "Mechanical check: RESULT FAIL (8 FAIL, 6 WARN)",
+    "problem": "A FAIL blocks approval and rules out a PASS verdict. FAIL codes: H03, E01, N01 (Evidence rows CNT-01, TRC-01, TRC-03, SCP-01) and X01 (twice). WARN code: N01 (six Finding lines). I disagree with these as statements about content. H03: the run ID CDISCPILOT01@667511d is on the header line. E01: KEY-01 is in the Evidence table; its bolded status is a likely reason it was missed. N01: most flagged figures are fragments of comma-formatted numbers such as 59,580 and 74,264, and 48 is the correct sum 24+12+12. X01: the checker read 32,740 \u2212 36 as 740 \u2212 36 and 21,919 \u2212 48 as 919 \u2212 48; the report's 32,704 and 21,871 are correct. The report or the checker still has to be fixed before the check can pass."
+   },
+   {
+    "severity": "low",
+    "where": "Next step 3: 'should the CDISC check write a findings record with --audit? Confirm against the rule catalogue, which describes one.'",
+    "problem": "The catalogue's findings-record section describes what the script writes for --audit, apparently the REC-CNT script (scripts/invoke_recon_check.py). The CDISC-001 section does not describe one, so the wording suggests a CDISC requirement that the catalogue does not state."
+   },
+   {
+    "severity": "low",
+    "where": "Next step 1: 'which documented rule excludes the 36 CHEMISTRY and 48 HEMATOLOGY records?' and Next step 2: 'Supply the baseline record-selection rule'",
+    "problem": "Both questions assume that a documented exclusion or selection rule exists. No check shows this, and the report's own Uncertainty section treats it as a hypothesis. The questions should ask whether such a rule exists."
+   }
+  ]
+ },
+ "verifier": {
+  "role": "verifier",
+  "case_id": "CDISC-001",
+  "verdict": "PASS",
+  "summary": "I checked 47 claim groups (header fields, table rows, evidence hashes, numbered findings and factual statements) against my own engine run, and all 47 matched, including all six 12-character hashes and the arithmetic. The report's execution time (2026-12-26T11:43:47Z) is from the investigator's earlier run, so it differs from mine; I confirmed it against the audit copy cited in the report.",
+  "issues": []
+ }
+};
+const fmt = n => Number(n).toLocaleString("en-GB");
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const chk = id => D.checks.find(c => c.id === id);
+
+$("sub").textContent = D.study + " · case " + D.case_id + " · SDTM LB against ADaM ADLBC and ADLBH";
+$("foot").textContent = "Run " + D.run_id + " · tool v" + D.tool_version + " · executed " + D.executed_utc + " · " + fmt(D.rows_read) + " rows read";
+
+const cnt = chk("CNT-01").counts, tr1 = chk("TRC-01").counts, k = chk("KEY-01").counts, trc2 = chk("TRC-02").counts;
+const diffs = Object.entries(trc2).filter(([n]) => !n.endsWith("compared")).reduce((s, [, v]) => s + v, 0);
+const missing = k.adam_adlbc_without_adam_record + k.adam_adlbh_without_adam_record;
+const traced = tr1.adam_adlbc_traced_to_sdtm + tr1.adam_adlbh_traced_to_sdtm;
+
+$("headline").textContent = "Every analysis record traces back to a source record and the values agree. " + fmt(missing) +
+  " source records have no analysis record, and the reason is not known.";
+const tiles = [
+  [fmt(traced), "ADaM rows traced to a source record", "ok"],
+  [fmt(diffs), "differences in result, range flag, visit or test code", "ok"],
+  [fmt(missing), "SDTM records with no ADaM record", "bad"],
+  [fmt(cnt.sdtm_lb_subjects), "subjects in the lab data", ""]
+];
+tiles.forEach(([n, l, c]) => { const t = el("div", "tile " + c); t.append(el("b", null, n), el("span", null, l)); $("tiles").append(t); });
+
+const label = n => n.replace(/_/g, " ");
+D.checks.forEach(c => {
+  const d = el("details"), s = el("summary");
+  s.append(el("span", "cid", c.id), el("span", "pill " + c.status, c.status), el("span", "ctitle", c.title));
+  d.append(s);
+  const dl = el("dl");
+  Object.entries(c.counts).forEach(([n, v]) => { dl.append(el("dt", null, label(n)), el("dd", "mono", typeof v === "number" ? fmt(v) : String(v))); });
+  d.append(dl);
+  $("checklist").append(d);
+});
+
+const pro = chk("PRO-01");
+$("gap-text").textContent = "Chemistry: " + fmt(k.adam_adlbc_without_adam_record) + " records, " + pro.counts.adam_adlbc_subjects + " subjects. Haematology: " +
+  fmt(k.adam_adlbh_without_adam_record) + " records, " + pro.counts.adam_adlbh_subjects + " subjects. Both groups sit at a few visits.";
+function bars(title, obj) {
+  const max = Math.max(...Object.values(obj));
+  const h = el("p", "small muted", title); $("gap-bars").append(h);
+  Object.entries(obj).sort((a, b) => b[1] - a[1]).forEach(([n, v]) => {
+    const r = el("div", "bar"); const i = el("i"); i.style.width = (v / max * 100) + "%"; i.setAttribute("role", "img"); i.setAttribute("aria-label", n + ": " + v);
+    r.append(el("span", null, n), i, el("em", null, String(v))); $("gap-bars").append(r);
+  });
+}
+bars("Chemistry, by visit", pro.details.adam_adlbc_by_visit);
+bars("Haematology, by visit", pro.details.adam_adlbh_by_visit);
+
+[["rv-pill", D.reviewer], ["vf-pill", D.verifier]].forEach(([id, r]) => { const p = $(id); p.textContent = r.verdict; p.className = "pill " + r.verdict; });
+$("rv-sum").textContent = D.reviewer.summary;
+$("vf-sum").textContent = D.verifier.summary;
+D.reviewer.issues.forEach(i => {
+  const mech = i.where.indexOf("Mechanical check") === 0;
+  $("rv-issues").append(el("li", null, mech ? "The mechanical checker failed this report on formatting (figures with commas, a bold status cell, an undated run header). The fault was in the checker. It was fixed afterwards and the report now passes." : "[" + i.severity + "] " + i.problem));
+});
+
+D.evidence_files.forEach(e => {
+  const r = el("tr"); r.append(el("td", null, e.role), el("td", "h", e.file), el("td", "h", e.sha256.slice(0, 12))); $("evrows").append(r);
+});
+</script>
+</body>
+</html>

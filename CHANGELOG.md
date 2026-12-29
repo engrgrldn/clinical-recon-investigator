@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29: results page
+- New `ui/`: a read-only results page for CDISC-001 built from saved check output and the agent verdicts. It does not run the checks and has no interactive sign-off. Not part of the package or the tests.
+
 ## 2026-12-26: v2.3.1 - agents run once on CDISC-001
 - First real run of the three agents (headless Claude Code, signed in), on the real CDISC-001 case. Saved in `evaluation/agent_runs/`: the investigator's report, the reviewer verdict CONCERNS (hypotheses without settling evidence, next steps that assume a rule exists) and the verifier verdict PASS (47 claim groups matched its own engine run). One run each, one case. Not a measured accuracy.
 - Checker fix found by that run: figures written as 59,580 were read as 59 and 580, a bold status cell hid a row, and a run header with no date failed H03. The checker now reads all three. The agent report passes with 1 WARN (a three-part sum, 24+12+12).

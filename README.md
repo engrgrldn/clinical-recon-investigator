@@ -128,6 +128,10 @@ Rules for this data. The files are CDISC's, supplied "as is", and their terms fo
 
 The investigator, reviewer and verifier agents have each run once on this flow (`evaluation/agent_runs/CDISC-001__*`). No human sign-off is recorded. Not done: dbt, Spark, the API and Airflow do not read it.
 
+## Results page
+
+`ui/recon-demo.html` is a one-file, read-only page that shows the saved CDISC-001 results: checks, missing-record pattern, review chain and limits. It embeds counts, keys, labels and agent verdicts only, never data files or result values. Rebuild it with `python -m clinical_recon.cdisc check --data-dir data/cdisc > check.json` and then `python ui/build_demo.py --check-json check.json`. It does not run the checks. A page that runs them would need the API and is not built.
+
 ## Design choices
 
 - **Blinding first.** Only headers are read until the gate passes. A case with a prohibited column loads no data rows and its files are not even hashed.
