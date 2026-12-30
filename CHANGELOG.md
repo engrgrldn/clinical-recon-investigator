@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30: test fix for Windows
+- `tests/test_recon_checks.py`: the helper that lists files used the operating system's path separator, so `test_writes_only_inside_investigation` failed on Windows. It now uses forward slashes. First run on Windows: 138 tests, this was the only failure. Found by running the tests on a Windows PC without the optional packages installed (55 skipped).
+
 ## 2026-12-30: v2.5.0 - Terraform and Kubernetes (written, not run)
 - New `infra/terraform/azure` and `infra/terraform/databricks`, and `infra/k8s` with a kind config, PVC, pipeline Job, API Deployment, Service and kustomization. See the READMEs in those folders.
 - Checked: `tofu fmt` is clean, the HCL parses, and the manifests validate against the Kubernetes 1.31 schemas. 9 new static tests in `tests/test_infra.py` (6 skip without pyyaml, kubernetes-validate and python-hcl2).
