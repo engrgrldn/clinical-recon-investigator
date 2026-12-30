@@ -1,5 +1,10 @@
-# Clinical Data Reconciliation Pipeline and Investigator (pilot, synthetic data)
+# Clinical Data Reconciliation Pipeline and Investigator (pilot, synthetic and public CDISC data)
 
+> **What it is:** a working pilot that reconciles clinical lab data end to end, checking SDTM lab records against ADaM analysis datasets from the public CDISC pilot study and explaining every difference with evidence.
+> **Result:** on the real CDISC data it compared 59,580 records for 254 subjects, traced 74,264 chemistry and 49,932 haematology analysis rows with no differences, and flagged 84 source records with no analysis record, reporting causes as hypotheses only.
+> **How:** Python and DuckDB, plus dbt, PySpark, FastAPI, Airflow, Docker, Kubernetes, Terraform, an MCP server and GitHub Actions, with AI reviewer agents that have read-only access to the checks and a named person who signs off.
+>
+> 
 Lab-data transfers are loaded into a warehouse, modelled with dbt, cross-checked by three independent
 implementations (Python rule engine, dbt SQL, PySpark), scheduled by Airflow, monitored, served through a read-only
 API, and explained by a read-only AI agent. It is packaged (wheel), containerised (Docker) and has a Databricks
