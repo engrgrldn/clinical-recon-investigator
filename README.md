@@ -128,13 +128,13 @@ Rules for this data. The files are CDISC's, supplied "as is", and their terms fo
 
 The investigator, reviewer and verifier agents have each run once on this flow (`evaluation/agent_runs/CDISC-001__*`). No human sign-off is recorded. Not done: dbt, Spark, the API and Airflow do not read it.
 
-## Infrastructure as code (Kubernetes run once, Terraform not run)
+## Infrastructure as code (Kubernetes run once, Terraform validated, nothing applied)
 
 - `infra/terraform/azure`: resource group, ADLS Gen2 storage account (Azure sign-in only, TLS 1.2, no public blobs), Key Vault with Azure RBAC and purge protection, optional Azure Databricks workspace. No secret value is created or stored.
 - `infra/terraform/databricks`: Unity Catalog schema and managed volume.
 - `infra/k8s`: the existing Docker image and read-only API on a local kind or minikube cluster (Deployment, Service, PVC, pipeline Job, non-root, read-only root filesystem).
 
-The Kubernetes manifests ran once on a local kind cluster (2026-12-30, Windows, Docker Desktop): the Job completed and `/health` returned 200. The Terraform has not been applied or even validated: the providers could not be downloaded where it was written. `tofu fmt` is clean and the HCL parses. See `infra/terraform/README.md` and `infra/k8s/README.md`.
+The Kubernetes manifests ran once on a local kind cluster (2026-12-30, Windows, Docker Desktop): the Job completed and `/health` returned 200. Both Terraform folders pass `terraform init -backend=false` and `terraform validate` (2026-12-30, Windows, Terraform with the azurerm and databricks providers). Nothing has been planned or applied, so nothing is proven about a real Azure or Databricks account. See `infra/terraform/README.md` and `infra/k8s/README.md`.
 
 ## Results page
 

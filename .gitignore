@@ -36,3 +36,6 @@ data/
 *.tfplan
 terraform.tfvars
 crash.log
+
+# Terraform lock files: the ones made on one machine pin hashes for that platform only
+.terraform.lock.hcl

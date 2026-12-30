@@ -4,7 +4,8 @@
 - Docker Compose on Windows (Docker Desktop): API up, `/health` 200 and `/docs` served.
 - kind cluster: manifests applied unchanged, Job completed, API rolled out, `/health` 200.
 - CDISC-001 check on Windows: same counts as in the container. Test suite: 138 tests OK, 10 skipped.
-- Not yet run: Terraform validate, Databricks bundle validate, the MCP server from Claude Code.
+- Terraform: both folders pass `init -backend=false` and `validate` on Windows. Not planned or applied.
+- Not yet run: Databricks bundle validate, the MCP server from Claude Code.
 
 ## 2026-12-30: CI fix for the Airflow job
 - `.github/workflows/ci.yml`: the DAG check called `bag.get_dag`, which in Airflow 3 reads the metadata database. The CI runner has none (`no such table: dag`), so the job failed. It now reads `bag.dags`, which needs no database. Seen first in the real GitHub Actions log. The other four jobs (Python 3.11 and 3.13 tests, wheel, Docker image build) passed.

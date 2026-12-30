@@ -1,6 +1,6 @@
 # Terraform for the reconciliation pilot
 
-**Status: written, not run.** Terraform and OpenTofu could not be downloaded where this was written, so `terraform init`, `validate`, `plan` and `apply` were never run. Only the HCL syntax was parsed and checked by tests (`tests/test_infra.py`). The first `terraform validate` is the real test, and the provider arguments below were written from the azurerm 4.x and databricks 1.x documentation as remembered, not from the schemas. Expect to fix small things.
+**Status: validated, not planned, not applied.** On 2026-12-30 both folders passed `terraform init -backend=false` and `terraform validate` on Windows (databricks provider 1.150.0). `plan` and `apply` were never run, so nothing is proven against a real Azure subscription or Databricks workspace. `apply` creates paid resources. The lock file is not committed: one made on a single machine pins hashes for that platform only.
 
 Synthetic or public data only. No secret is created or stored by this code.
 
