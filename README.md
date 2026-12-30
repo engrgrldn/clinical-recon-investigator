@@ -99,7 +99,7 @@ coverage and consistency. Headline: the checker caught 78 of 78 seeded mechanica
 and it found two real hash typos that the earlier grader scored as perfect. It does **not** judge reasoning: 20 of 23 seeded semantic defects
 pass it, which is why the reviewer agent exists.
 
-**Not done:** the reviewer and verifier agents have never been run (headless Claude Code was not signed in where this was built), so their
+**Not done:** the reviewer and verifier agents have each run only once, on CDISC-001, and never on the 108 seeded reports, so their
 accuracy is unmeasured. `evaluation/run_agents.py` runs them on the 108 seeded reports, and the table fills in when you do. The sign-off is not
 a 21 CFR Part 11 or Annex 11 electronic signature: the signer name is typed in, not authenticated.
 
@@ -160,7 +160,7 @@ By design it has no tool to record a verdict, sign off, fetch data or write a fi
 claude mcp add clinical-recon --env RECON_HOME=/path/to/clinical-recon-investigator -- /path/to/venv/bin/python -m clinical_recon.mcp_server
 ```
 
-For Claude Desktop add the same command and `env` to `mcpServers` in its config file. `--transport streamable-http` binds 127.0.0.1 only and has no authentication, so do not expose it. Verified over a real stdio session on Python 3.13 with mcp 2.4.1. Not tested with Claude Desktop or Claude Code themselves.
+For Claude Desktop add the same command and `env` to `mcpServers` in its config file. `--transport streamable-http` binds 127.0.0.1 only and has no authentication, so do not expose it. Verified over a real stdio session on Python 3.13 with mcp 2.4.1. Also tried from Claude Code on Windows (2026-12-30): the server connected and `list_cases` plus `run_check` on CDISC-001 returned COMPLETED with the same KEY-01 counts. The first connection attempt was blocked by Windows (EPERM) and the second worked. Not tested with Claude Desktop.
 
 ## Design choices
 
