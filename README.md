@@ -128,13 +128,13 @@ Rules for this data. The files are CDISC's, supplied "as is", and their terms fo
 
 The investigator, reviewer and verifier agents have each run once on this flow (`evaluation/agent_runs/CDISC-001__*`). No human sign-off is recorded. Not done: dbt, Spark, the API and Airflow do not read it.
 
-## Infrastructure as code (written, not run)
+## Infrastructure as code (Kubernetes run once, Terraform not run)
 
 - `infra/terraform/azure`: resource group, ADLS Gen2 storage account (Azure sign-in only, TLS 1.2, no public blobs), Key Vault with Azure RBAC and purge protection, optional Azure Databricks workspace. No secret value is created or stored.
 - `infra/terraform/databricks`: Unity Catalog schema and managed volume.
 - `infra/k8s`: the existing Docker image and read-only API on a local kind or minikube cluster (Deployment, Service, PVC, pipeline Job, non-root, read-only root filesystem).
 
-None of it has been applied. Terraform and OpenTofu providers could not be downloaded, and there was no cluster or Docker daemon. `tofu fmt` is clean, the HCL parses, and the manifests pass the Kubernetes 1.31 schemas. See `infra/terraform/README.md` and `infra/k8s/README.md`.
+The Kubernetes manifests ran once on a local kind cluster (2026-12-30, Windows, Docker Desktop): the Job completed and `/health` returned 200. The Terraform has not been applied or even validated: the providers could not be downloaded where it was written. `tofu fmt` is clean and the HCL parses. See `infra/terraform/README.md` and `infra/k8s/README.md`.
 
 ## Results page
 
@@ -172,7 +172,7 @@ For Claude Desktop add the same command and `env` to `mcpServers` in its config 
 ## Not done, and limits
 
 - **Not deployed anywhere.** No cloud or Databricks account was used. `infra/README.md` and `infra/databricks.md` describe the intended deployment.
-- **The Docker image was never built.** There was no Docker daemon where this was written. The Dockerfile and compose file are untested until CI builds them. The API is also untested against a read-only mounted volume.
+- **The Docker image builds and the API starts** (GitHub Actions, and Docker Compose and kind on a Windows PC, 2026-12-30). Only `/health` was called in those runs, not the data endpoints.
 - **The Databricks bundle was never validated or run.** The Delta write path has not run either: local runs write Parquet. Only the PySpark logic is tested.
 - **Spark parses gates, logs and manifests on the driver**, and only the data rows are processed by Spark. At this size that is fine. At real volumes the log parsing would need to move to Spark too.
 - **Python 3.11 is untested locally.** `requires-python` says 3.11 or later; only 3.13 has been run. CI adds 3.11.
