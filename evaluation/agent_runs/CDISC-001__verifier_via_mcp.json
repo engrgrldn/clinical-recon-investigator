@@ -1,0 +1,18 @@
+{
+  "role": "verifier",
+  "case_id": "CDISC-001",
+  "verdict": "CONCERNS",
+  "summary": "I checked 45 claims: 42 match my own engine run or are correct derivations from it, none contradict a reconciliation figure, status, run ID or hash, and 3 descriptive or run-metadata items are not in my engine output. All six 12-character hash prefixes, the check statuses, the counts and the arithmetic (including 36+48=84) are correct.",
+  "issues": [
+    {
+      "severity": "low",
+      "where": "Header: \"Tool `clinical_recon.cdisc` v1.0.0 @ 2026-12-26T11:43:47Z\"",
+      "problem": "Report says 2026-12-26T11:43:47Z; my run shows executed_utc 2026-12-30T10:12:48Z, as it is a separate execution. The report's time and audit path match the saved file cdisc_check_20261226T114349Z.json, which I read only to check this transcription. My own run cannot reproduce the timestamp."
+    },
+    {
+      "severity": "low",
+      "where": "Header: \"Flow: cdisc-sdtm-adam\" and \"Tool `clinical_recon.cdisc`\"",
+      "problem": "Not in engine output: run_check returns neither a flow name nor a tool module name. Version 1.0.0 does match. These are descriptive labels that I could not verify, not derivations."
+    }
+  ]
+}

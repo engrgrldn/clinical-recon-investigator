@@ -1,0 +1,33 @@
+{
+  "role": "reviewer",
+  "case_id": "CDISC-001",
+  "verdict": "CONCERNS",
+  "summary": "The statuses, figures, hash prefixes and arithmetic agree with a fresh engine run, and I found no leaked result value or cause labelled as Demonstrated. One hypothesis has no evidence that would settle it and no follow-up, and there are smaller wording and support problems; the mechanical check returned PASS with one WARN (N01).",
+  "issues": [
+    {
+      "severity": "medium",
+      "where": "Uncertainty: '[Hypothesis] The reused source records may come from derived analysis rows, such as End of Treatment repeating a scheduled visit. TRC-03 shows the structure only.'",
+      "problem": "The hypothesis does not say what evidence would settle it, such as the define.xml derivation text, the analysis plan or the derivation programs. No Next step item covers the reused records either, so the 4,428 CHEMISTRY and 3,095 HEMATOLOGY reuses are left with no route to resolution."
+    },
+    {
+      "severity": "low",
+      "where": "Uncertainty: '[Hypothesis] The 12 BASELINE HEMATOLOGY records may be absent for a different reason, such as a record-selection rule or a programming choice.'",
+      "problem": "The hypothesis line does not say what would settle it. Next step item 2 does ask for the baseline record-selection rule and the record-level trace, so the gap is mainly one of structure."
+    },
+    {
+      "severity": "low",
+      "where": "Next step 3: 'Confirm against the rule catalogue, which describes one.'",
+      "problem": "The catalogue's 'Structured findings record' section sits with the SYN-001 REC-CNT rules and refers to 'the script' (invoke_recon_check.py). The CDISC-001 section, for clinical_recon/cdisc.py, does not say that this tool writes a findings record. A tool owner could read this as a documented requirement that the CDISC check failed to meet."
+    },
+    {
+      "severity": "low",
+      "where": "Evidence table, PRO-01: 'CHEMISTRY: 2 subjects, 18 tests, 2 records each. HEMATOLOGY: 4 subjects, 12 tests, 4 records each.'",
+      "problem": "'Records each' does not say what it refers to and could be read as records per subject. The engine figures are records per test (records_per_test_min and max)."
+    },
+    {
+      "severity": "low",
+      "where": "Mechanical check: WARN N01, 'Finding: figure(s) [48] are not in the engine output for that check'",
+      "problem": "I agree it should be noted but not that the figure is wrong. It appears to be Finding 6, which cites only PRO-01 for 48. The value is the sum of three PRO-01 visit counts (24 + 12 + 12) and also matches KEY-01's HEMATOLOGY count, so adding KEY-01 to the citation would fix it. The check returned no FAIL."
+    }
+  ]
+}

@@ -22,6 +22,10 @@ it passes four controls in order. Each control is independent of the one before 
 7. Overall status `COMPARISON_NOT_ESTABLISHED`: the sign-off acknowledges that no variance was attributed and the right artefact must be obtained.
 8. Records are new files under `<case>/investigation/`. Nothing is overwritten. The latest sign-off for a report is the one that counts.
 
+## What the agents can reach
+
+The reviewer and verifier agents have no shell. They use the read-only MCP tools of `recon-mcp` (`run_check`, `check_report`, `list_cases`, `get_rules`). Recording a verdict and signing stay on the `recon-review` command line below and are done by a person. The investigator agent still has a narrow shell for its audit copy.
+
 ## Commands
 
 ```bash

@@ -144,6 +144,8 @@ The investigator, reviewer and verifier agents have each run once on this flow (
 | `review_status` | Shows the review chain for a report: check, verdicts, sign-off validity |
 | `get_rules`, `get_evaluation` | The rule catalogue and the saved evaluation results |
 
+**Agents and the shell.** The reviewer and verifier agents have no shell. They reach the engine only through these read-only tools (`run_check`, `check_report`, `list_cases`, `get_rules`), so they cannot run a command, write a file, record a verdict or sign. A test fails if either agent file lists `Bash`. The investigator agent still has a narrow shell, because it writes the audit copy, so the claim does not cover it. Each of the two ran once this way on CDISC-001 (`evaluation/agent_runs/CDISC-001__*_via_mcp.json`): both returned CONCERNS, with low or medium issues. The earlier shell-based verifier run returned PASS, so one run is not a stable verdict.
+
 By design it has no tool to record a verdict, sign off, fetch data or write a file, and the client cannot supply a path. Those steps stay on the command line. Client set-up, with `RECON_HOME` pointing at your checkout:
 
 ```

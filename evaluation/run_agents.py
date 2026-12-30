@@ -15,14 +15,22 @@ import argparse
 import json
 import shutil
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SET = ROOT / "evaluation" / "defect_set"
 OUT = ROOT / "evaluation" / "agent_runs"
-TOOLS = ["Read", "Glob", "Grep", "Bash(python scripts/invoke_recon_check.py:*)",
-         "Bash(python -m clinical_recon.review check:*)"]
+# The reviewer and verifier have no shell. They reach the engine only through the read-only MCP server (clinical_recon.mcp_server).
+TOOLS = ["Read", "Glob", "Grep", "mcp__clinical-recon__list_cases", "mcp__clinical-recon__run_check",
+         "mcp__clinical-recon__check_report", "mcp__clinical-recon__get_rules"]
+
+
+def mcp_config(path):
+    path.write_text(json.dumps({"mcpServers": {"clinical-recon": {
+        "command": sys.executable, "args": ["-m", "clinical_recon.mcp_server"], "env": {"RECON_HOME": str(ROOT)}}}}), encoding="utf-8")
+    return path
 
 
 def extract_json(text):
@@ -41,6 +49,7 @@ def main(argv=None):
     OUT.mkdir(exist_ok=True)
     manifest = json.loads((SET / "manifest.json").read_text(encoding="utf-8"))
     failures = 0
+    cfg = mcp_config(Path(tempfile.gettempdir()) / "recon_mcp_config.json")
     for item in manifest:
         if a.only and item["id"] != a.only:
             continue
@@ -50,8 +59,9 @@ def main(argv=None):
             out = OUT / f"{item['id']}__{role}.json"
             rel = dest.relative_to(ROOT).as_posix()
             prompt = (f"Review the report at {rel} for case {item['case']} as the {role}. "
-                      f"The case folder is cases/{item['case']}. Print only the JSON verdict.")
-            cmd = ["claude", "-p", prompt, "--agent", f"clinical-data-recon-{role}", "--allowedTools", *TOOLS]
+                      f"The case id is {item['case']} and the report name is report_under_review.md. Print only the JSON verdict.")
+            cmd = ["claude", "-p", prompt, "--agent", f"clinical-data-recon-{role}", "--mcp-config", str(cfg), "--strict-mcp-config",
+                   "--allowedTools", *TOOLS]
             if a.dry_run:
                 print(" ".join(repr(c) if " " in c else c for c in cmd))
                 continue

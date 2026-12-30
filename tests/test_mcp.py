@@ -23,6 +23,36 @@ def call(name, args):
     return json.loads(res.content[0].text)
 
 
+class AgentTools(unittest.TestCase):
+    """The reviewer and verifier have no shell and reach the engine only through read-only MCP tools. Needs no mcp package."""
+
+    def tools(self, role):
+        text = (ROOT / "agent" / f"clinical-data-recon-{role}.md").read_text(encoding="utf-8")
+        line = next(ln for ln in text.splitlines() if ln.startswith("tools:"))
+        return [x.strip() for x in line.split(":", 1)[1].split(",")]
+
+    def test_no_shell_and_only_read_only_mcp_tools(self):
+        allowed_mcp = {"mcp__clinical-recon__list_cases", "mcp__clinical-recon__run_check",
+                       "mcp__clinical-recon__check_report", "mcp__clinical-recon__get_rules"}
+        for role in ("reviewer", "verifier"):
+            tools = self.tools(role)
+            self.assertNotIn("Bash", tools, role)
+            for t in tools:
+                self.assertTrue(t in {"Read", "Glob", "Grep"} or t in allowed_mcp, f"{role}: {t}")
+            self.assertIn("mcp__clinical-recon__run_check", tools, role)
+            text = (ROOT / "agent" / f"clinical-data-recon-{role}.md").read_text(encoding="utf-8")
+            self.assertNotIn("python -m clinical_recon", text, role)
+            self.assertNotIn("invoke_recon_check.py", text, role)
+
+    def test_runner_allows_no_shell(self):
+        src = (ROOT / "evaluation" / "run_agents.py").read_text(encoding="utf-8")
+        self.assertNotIn("Bash(", src)
+
+    def test_investigator_still_has_the_shell(self):
+        """It writes the audit copy, so it keeps a narrow shell. The README says so."""
+        self.assertIn("Bash", self.tools("investigator"))
+
+
 @unittest.skipUnless(HAVE_MCP, "mcp 2.x not installed")
 class Server(unittest.TestCase):
     @classmethod
@@ -72,6 +102,17 @@ class Server(unittest.TestCase):
         self.assertIn("findings", out)
         self.assertIn("error", call("check_report", {"case_id": "S3-missing-log", "report_text": "   "}))
         self.assertIn("error", call("check_report", {"case_id": "S3-missing-log", "report_text": "x" * 200_001}))
+
+    def test_report_by_name_stays_inside_the_investigation_folder(self):
+        d = Path(self.tmp.name) / "cases" / "S3-missing-log" / "investigation"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "r.md").write_text((SAVED / "S3.md").read_text(encoding="utf-8"), encoding="utf-8")
+        out = call("check_report", {"case_id": "S3-missing-log", "report_name": "r.md"})
+        self.assertIn(out.get("result"), {"PASS", "FAIL"})
+        for bad in ("../manifest.json", "../../S1-duplicate-load/manifest.json", "/etc/passwd", "r.md/../r.md", "missing.md", "r.txt"):
+            self.assertIn("error", call("check_report", {"case_id": "S3-missing-log", "report_name": bad}), bad)
+        self.assertIn("error", call("check_report", {"case_id": "S3-missing-log"}))
+        self.assertIn("error", call("check_report", {"case_id": "S3-missing-log", "report_text": "x", "report_name": "r.md"}))
 
     def test_nothing_is_written_to_the_case_folder(self):
         d = Path(self.tmp.name) / "cases" / "S1-duplicate-load"

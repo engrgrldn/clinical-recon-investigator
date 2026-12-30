@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30: v2.4.1 - reviewer and verifier lose the shell
+- `agent/clinical-data-recon-reviewer.md` and `agent/clinical-data-recon-verifier.md` no longer list `Bash`. They reach the engine only through the read-only MCP tools. The investigator keeps its narrow shell (it writes the audit copy).
+- MCP tools `check_report` and `review_status` accept `report_name`, a `.md` file in the case's investigation folder, so an agent does not retype a report. Names with a path, a symlink or a non-`.md` ending are refused.
+- `evaluation/run_agents.py` runs the agents with `--mcp-config` and no `Bash`.
+- Tests: 4 new (agent files have no `Bash`, runner has no `Bash`, report names stay inside the folder, the investigator still has its shell).
+- Ran the reviewer and verifier once each this way on CDISC-001: both CONCERNS. Verifier tools used: `run_check` and `Read` only. Reviewer: MCP tools, `Read` and `Glob`.
+
 ## 2026-12-30: v2.4.0 - read-only MCP server
 - New `clinical_recon/mcp_server.py` and the `recon-mcp` command: six read-only tools (list_cases, run_check, check_report, review_status, get_rules, get_evaluation) over stdio, with an optional local-only streamable-http mode. Extra: `mcp`.
 - No tool records a verdict, signs off, downloads data or writes a file. The client chooses a case by id and never supplies a path. Report text is capped at 200,000 characters.

@@ -64,11 +64,25 @@ def _case_dir(case_id):
     return cases[case_id]
 
 
-def _check_text(text):
-    if not isinstance(text, str) or not text.strip():
-        raise ValueError("report_text is empty")
-    if len(text) > MAX_REPORT_CHARS:
-        raise ValueError(f"report_text is over {MAX_REPORT_CHARS} characters")
+REPORT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}\.md$")
+
+
+def _report(case_dir, report_text, report_name):
+    """The report to check, from exactly one source: pasted text, or a .md file by name in the case's investigation folder."""
+    if bool(report_text) == bool(report_name):
+        raise ValueError("give exactly one of report_text or report_name")
+    if report_name:
+        if not REPORT_NAME.match(report_name):
+            raise ValueError("report_name must be a plain file name ending in .md, for example report_under_review.md")
+        path = Path(case_dir) / "investigation" / report_name
+        if not path.is_file() or path.is_symlink():
+            raise ValueError(f"no report named {report_name} in the investigation folder of this case")
+        report_text = path.read_text(encoding="utf-8")
+    if not isinstance(report_text, str) or not report_text.strip():
+        raise ValueError("the report is empty")
+    if len(report_text) > MAX_REPORT_CHARS:
+        raise ValueError(f"the report is over {MAX_REPORT_CHARS} characters")
+    return report_text
 
 
 def _guard(fn):
@@ -98,25 +112,25 @@ def run_check(case_id: str) -> dict:
 
 
 @mcp.tool(annotations=READ_ONLY)
-def check_report(case_id: str, report_text: str) -> dict:
-    """Compare an investigator report with a fresh engine run. Returns PASS or FAIL and the findings (FAIL means the report is wrong or breaks the output contract, WARN means a person should look)."""
+def check_report(case_id: str, report_text: str = "", report_name: str = "") -> dict:
+    """Compare an investigator report with a fresh engine run. Give the report as report_text, or as report_name, a .md file in the case's investigation folder (preferred, nothing to retype). Returns PASS or FAIL and the findings (FAIL means the report is wrong or breaks the output contract, WARN means a person should look)."""
     def go():
-        _check_text(report_text)
         d = _case_dir(case_id)
-        res = review.check_report(report_text, review.run_engine(d), d)
+        text = _report(d, report_text, report_name)
+        res = review.check_report(text, review.run_engine(d), d)
         return {"result": "FAIL" if review.has_fail(res) else "PASS", "findings": res["findings"], "metrics": res["metrics"]}
     return _guard(go)
 
 
 @mcp.tool(annotations=READ_ONLY)
-def review_status(case_id: str, report_text: str) -> dict:
-    """Show the review chain for one report: mechanical check, recorded reviewer and verifier verdicts, and whether a valid human sign-off exists for exactly this report."""
+def review_status(case_id: str, report_text: str = "", report_name: str = "") -> dict:
+    """Show the review chain for one report: mechanical check, recorded reviewer and verifier verdicts, and whether a valid human sign-off exists for exactly this report. Give report_text or report_name as in check_report."""
     def go():
-        _check_text(report_text)
         d = _case_dir(case_id)
+        text = _report(d, report_text, report_name)
         with tempfile.TemporaryDirectory() as tmp:
             rp = Path(tmp) / "report.md"
-            rp.write_text(report_text, encoding="utf-8")
+            rp.write_text(text, encoding="utf-8")
             return {"status": review.status(d, rp)}
     return _guard(go)
 
