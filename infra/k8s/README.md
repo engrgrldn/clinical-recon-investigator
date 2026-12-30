@@ -1,6 +1,6 @@
 # Kubernetes (local, kind or minikube)
 
-**Status: written, not run.** No Docker daemon, `kubectl` or `kind` was available where this was written, so the image was never built and nothing was applied to a cluster. The manifests were checked against the Kubernetes schemas only (`tests/test_infra.py`). The pipeline Job is the likeliest thing to need a fix: the image was never built, and dbt may want to write somewhere the non-root user cannot. Treat the first run as the test.
+**Status: run once on kind, 2026-12-30, with no changes needed.** Docker Desktop on Windows, kind with Kubernetes v1.37.0. The image built, the pipeline Job completed, the API Deployment rolled out and `GET /health` returned `{"status":"ok","api_version":"1.0.0"}` on 127.0.0.1:8000. Not tested: minikube, the optional API key, any other cluster, or the data endpoints through the cluster. Before this run the manifests had only been checked against the Kubernetes schemas (`tests/test_infra.py`).
 
 Synthetic data only. The read-only API serves the warehouse from a volume mounted read-only.
 
