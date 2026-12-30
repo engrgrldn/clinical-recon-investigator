@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30: README commercial operations section
+- Added the concept behind the pilot: the chain from diagnosis and testing to referral networks, CRM and prioritisation, the failures a missing reconciliation layer causes, and a table of value levers with what is and is not demonstrated. Nothing in it is measured.
+
 ## 2026-12-30: README business value
 - Added a Business value section. It states the problem, what the pilot does, who could use it, and that no saving has been measured. Fixed the README title and intro, which still said everything was synthetic.
 

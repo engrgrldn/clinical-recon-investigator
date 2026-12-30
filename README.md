@@ -59,6 +59,53 @@ flowchart LR
 
 **What it is not.** It is a pilot on public and synthetic data. It is not validated for regulated (GxP) use, has not been used on a real study, and the agents' accuracy is unmeasured.
 
+## Why it matters for commercial operations (the concept behind the pilot)
+
+**The idea.** The pilot started as an exploration of a business development concept: prioritising accounts and using referral-network signals in a pharma launch. Those uses depend on one thing first, which is data that can be trusted across systems. This repository builds and tests that trust layer, on clinical lab data. It does not build the prioritisation itself.
+
+**The chain a launch depends on.** A launch team works along a chain of facts that live in different systems, owned by different teams, with different identifiers and update cycles:
+
+```mermaid
+flowchart LR
+    A["Diagnosis and testing<br/>(lab, biomarker results)"] --> B["Who treats and refers<br/>(HCP and referral network)"]
+    B --> C["Accounts and hierarchies<br/>(CRM, geography)"]
+    C --> D["Prioritisation<br/>(who to call first)"]
+    D --> E["Field and commercial<br/>operations, reporting"]
+    R["Reconciliation layer<br/>(this pilot's pattern)"] -. "checks every hand-off" .-> A
+    R -.-> B
+    R -.-> C
+    R -.-> E
+```
+
+Every arrow is a hand-off where records can be lost, duplicated, matched to the wrong entity or silently changed. Prioritisation sits near the end, so it inherits every upstream error.
+
+**What goes wrong without a reconciliation layer.**
+- The same physician or institution appears under several records, so a referral hub looks like three small accounts and is ranked too low.
+- A testing or diagnosis centre is not linked to the treating accounts around it, so referral patterns are missed.
+- Territory, geography and hierarchy tables disagree, so the same account is counted in two territories or in none.
+- Reports are corrected after they have been sent, which costs trust and rework, and disputes over attribution or incentive data take weeks to settle.
+- Nobody can say which data a decision rested on, which matters when the data is regulated or sensitive.
+
+**What a reconciliation layer changes.** It turns "we think the data is right" into "we checked every hand-off, here is what matched, here is what did not, and here is who accepted the open items". For commercial operations that means:
+
+| Value lever | How reconciliation helps | Status in this repository |
+|---|---|---|
+| Speed to a usable view in a launch window | Checks run on every transfer, so a trusted view is available sooner than after a manual quality pass | Design only, not measured |
+| Targeting quality | Duplicates, orphans and mismatches are found before accounts are ranked | Demonstrated for lab data only |
+| Fewer corrections and disputes | Differences are listed with their evidence before a report goes out | Demonstrated for lab data only |
+| Field and operations productivity | Less time spent finding out why two reports disagree | Not measured |
+| Audit and compliance | Every result is tied to hashed source files, and a named person accepts open items | Demonstrated |
+| Safe handling of sensitive data | Results are reported as counts, keys and labels, never as values | Demonstrated |
+
+**What this repository demonstrates, and what it does not.**
+- Demonstrated: the trust layer. A repeatable reconciliation between a source dataset and a derived dataset, with evidence-only reporting, AI reviewers that cannot change anything, and a human sign-off.
+- Not demonstrated: any use of HCP data, referral networks, CRM data or account prioritisation. No commercial data is in this repository.
+- Not measured: any saving, speed-up or improvement in targeting. These are the aims of the design, not results.
+
+**What would prove the commercial case.** The same pattern, applied to a second hand-off that looks like a commercial one, with a measurable before and after. A practical next step is a reconciliation of a physician master list against a second source, using public registries (for example the US NPI registry and CMS Open Payments), and measuring duplicates, unmatched records and the time to a trusted list. That is a proposal, not something built here.
+
+**Constraints to respect.** Lab, diagnosis and referral data are sensitive and regulated (for example GDPR in the EU and HIPAA in the US), and HCP data is often licensed. Any real version needs a legal basis, access controls and a data owner. The pilot's design of reporting counts and keys only is a start, not a clearance.
+
 ## Run it
 
 ```bash
