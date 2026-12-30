@@ -132,6 +132,26 @@ The investigator, reviewer and verifier agents have each run once on this flow (
 
 `ui/recon-demo.html` is a one-file, read-only page that shows the saved CDISC-001 results: checks, missing-record pattern, review chain and limits. It embeds counts, keys, labels and agent verdicts only, never data files or result values. Rebuild it with `python -m clinical_recon.cdisc check --data-dir data/cdisc > check.json` and then `python ui/build_demo.py --check-json check.json`. It does not run the checks. A page that runs them would need the API and is not built.
 
+## MCP server (read-only)
+
+`recon-mcp` (module `clinical_recon.mcp_server`) lets an MCP client such as Claude Desktop or Claude Code run the same checks. Install with `pip install -e ".[mcp,cdisc]"`.
+
+| Tool | What it does |
+|---|---|
+| `list_cases` | Lists the synthetic SYN-001 cases and the real-data case CDISC-001 |
+| `run_check` | Runs the checks on one case and returns statuses, counts and evidence hashes |
+| `check_report` | Compares a report with a fresh engine run and returns PASS or FAIL with findings |
+| `review_status` | Shows the review chain for a report: check, verdicts, sign-off validity |
+| `get_rules`, `get_evaluation` | The rule catalogue and the saved evaluation results |
+
+By design it has no tool to record a verdict, sign off, fetch data or write a file, and the client cannot supply a path. Those steps stay on the command line. Client set-up, with `RECON_HOME` pointing at your checkout:
+
+```
+claude mcp add clinical-recon --env RECON_HOME=/path/to/clinical-recon-investigator -- /path/to/venv/bin/python -m clinical_recon.mcp_server
+```
+
+For Claude Desktop add the same command and `env` to `mcpServers` in its config file. `--transport streamable-http` binds 127.0.0.1 only and has no authentication, so do not expose it. Verified over a real stdio session on Python 3.13 with mcp 2.4.1. Not tested with Claude Desktop or Claude Code themselves.
+
 ## Design choices
 
 - **Blinding first.** Only headers are read until the gate passes. A case with a prohibited column loads no data rows and its files are not even hashed.

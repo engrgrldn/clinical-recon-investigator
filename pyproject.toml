@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "clinical-recon"
-version = "2.3.1"
+version = "2.4.0"
 description = "Read-only clinical lab-data reconciliation investigator: rule engine, DuckDB/dbt and PySpark pipelines, Airflow DAG, read-only API. Synthetic data only."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -17,9 +17,10 @@ dependencies = ["duckdb==2.0.1"]
 dbt = ["dbt-core==1.12.8", "dbt-duckdb==1.12.0"]
 spark = ["pyspark==4.0.1"]
 cdisc = ["pandas==3.1.2"]
+mcp = ["mcp>=2,<3"]
 api = ["fastapi==0.168.1", "uvicorn==0.57.0"]
 dev = ["ruff", "httpx==0.29.0", "build==1.6.1"]
-all = ["clinical-recon[dbt,spark,api,cdisc]"]
+all = ["clinical-recon[dbt,spark,api,cdisc,mcp]"]
 
 [project.scripts]
 recon-generate = "clinical_recon.scripts.new_synthetic_cases:main"
@@ -32,6 +33,7 @@ recon-spark = "clinical_recon.spark_pipeline:main"
 recon-api = "clinical_recon.api:main"
 recon-review = "clinical_recon.review:main"
 recon-cdisc = "clinical_recon.cdisc:main"
+recon-mcp = "clinical_recon.mcp_server:main"
 
 # The repository keeps scripts/, reference/ and dbt_recon/ at the top level. In the wheel they are
 # installed inside the package, which is where clinical_recon.settings looks for them.

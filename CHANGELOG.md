@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30: v2.4.0 - read-only MCP server
+- New `clinical_recon/mcp_server.py` and the `recon-mcp` command: six read-only tools (list_cases, run_check, check_report, review_status, get_rules, get_evaluation) over stdio, with an optional local-only streamable-http mode. Extra: `mcp`.
+- No tool records a verdict, signs off, downloads data or writes a file. The client chooses a case by id and never supplies a path. Report text is capped at 200,000 characters.
+- Tests: 6 new in `tests/test_mcp.py`, skipped when mcp 2.x is not installed. Checked over a real stdio session against CDISC-001. Not tried from Claude Desktop or Claude Code. CI does not install mcp yet.
+
 ## 2026-12-29: results page
 - New `ui/`: a read-only results page for CDISC-001 built from saved check output and the agent verdicts. It does not run the checks and has no interactive sign-off. Not part of the package or the tests.
 
