@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30: README business value
+- Added a Business value section. It states the problem, what the pilot does, who could use it, and that no saving has been measured. Fixed the README title and intro, which still said everything was synthetic.
+
 ## 2026-12-30: first real runs
 - Docker Compose on Windows (Docker Desktop): API up, `/health` 200 and `/docs` served.
 - kind cluster: manifests applied unchanged, Job completed, API rolled out, `/health` 200.

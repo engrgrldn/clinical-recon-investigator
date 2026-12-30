@@ -4,12 +4,11 @@
 > **Result:** on the real CDISC data it compared 59,580 records for 254 subjects, traced 74,264 chemistry and 49,932 haematology analysis rows with no differences, and flagged 84 source records with no analysis record, reporting causes as hypotheses only.
 > **How:** Python and DuckDB, plus dbt, PySpark, FastAPI, Airflow, Docker, Kubernetes, Terraform, an MCP server and GitHub Actions, with AI reviewer agents that have read-only access to the checks and a named person who signs off.
 >
-> 
 Lab-data transfers are loaded into a warehouse, modelled with dbt, cross-checked by three independent
 implementations (Python rule engine, dbt SQL, PySpark), scheduled by Airflow, monitored, served through a read-only
 API, and explained by a read-only AI agent. It is packaged (wheel), containerised (Docker) and has a Databricks
 bundle. None of it has been deployed.
-Everything here runs on **synthetic** study data (SYN-001).
+The pipeline runs on **synthetic** study data (SYN-001). One flow, CDISC-001, runs on the real public CDISC pilot study (see below).
 
 ```mermaid
 flowchart LR
@@ -41,6 +40,24 @@ flowchart LR
 | Explain | Read-only Claude Code agent over the rule engine | `agent/clinical-data-recon-investigator.md` |
 | Review | Mechanical checker (code), reviewer agent, verifier agent, then a human sign-off bound to the report and evidence hashes | `clinical_recon/review.py`, `agent/`, `reference/review_process.md` |
 | Evaluate | Accuracy, coverage and consistency table, seeded-defect test of the checker | `evaluation/EVALUATION.md`, `tests/evaluate_pilot.py` |
+
+## Business value
+
+**The problem.** In a clinical study, the analysis datasets that drive tables and decisions are built from the collected source data. If a record is lost, duplicated or changed on the way, the analysis can be wrong without anyone noticing. Checking this by hand, dataset by dataset, is slow and depends on who does it. Each new data transfer repeats the work.
+
+**What this pilot does about it.**
+- It checks the same things the same way every time: counts, keys, duplicates, traceability from analysis record back to source record, and agreement of values. Results are produced by plain code, not by an AI's judgement.
+- It reports what it found and what it does not know. A cause is written as a hypothesis until evidence settles it. On the real CDISC pilot study it flagged 84 source lab records with no analysis record and said the cause is not established.
+- It makes the work checkable. Every report lists the files it used by SHA-256, a mechanical checker compares the report's figures with a fresh run, and reviewer and verifier agents can only read results through read-only tools.
+- It keeps a person accountable. Approval needs a named human sign-off, and an AI agent cannot sign.
+
+**Who could use it.** Clinical data managers and programmers (reconciliation before database lock or an interim analysis), data quality and QA teams (an auditable second check), and data engineering teams in pharma and CROs that load study data into a warehouse. The same pattern (pinned inputs, fixed result format, evidence-only reporting, review chain) applies to any hand-off where a derived table must agree with its source.
+
+**What it could save.** Repeatable checks instead of repeated manual ones, earlier detection of lost or duplicated records, and a written trail for audits. **None of this has been measured.** There is no time-saved figure, no comparison with a manual process and no user trial. The value above is what the design is for, not a result.
+
+**How it connects to the original idea.** The concept started as a business development idea about account prioritisation and referral-network signals for pharma launches. Those signals are only useful if the underlying data can be trusted. This pilot demonstrates that trust layer only. It does not do account prioritisation, referral networks or HCP data.
+
+**What it is not.** It is a pilot on public and synthetic data. It is not validated for regulated (GxP) use, has not been used on a real study, and the agents' accuracy is unmeasured.
 
 ## Run it
 
