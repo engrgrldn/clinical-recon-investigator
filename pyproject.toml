@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "clinical-recon"
-version = "2.4.1"
+version = "2.5.0"
 description = "Read-only clinical lab-data reconciliation investigator: rule engine, DuckDB/dbt and PySpark pipelines, Airflow DAG, read-only API. Synthetic data only."
 readme = "README.md"
 license = { file = "LICENSE" }

@@ -28,3 +28,11 @@ dbt_recon/dbt_packages/
 logs/*.jsonl
 dbt_recon/.user.yml
 data/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+crash.log

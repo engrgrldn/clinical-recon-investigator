@@ -1,0 +1,105 @@
+# The read-only API. It waits for the pipeline Job to create the warehouse, then serves it with the volume mounted read-only.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recon-api
+  namespace: clinical-recon
+  labels:
+    app.kubernetes.io/name: clinical-recon
+    app.kubernetes.io/component: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: clinical-recon
+      app.kubernetes.io/component: api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: clinical-recon
+        app.kubernetes.io/component: api
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: wait-for-warehouse
+          image: clinical-recon:local
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "until [ -s /data/recon.duckdb ]; do echo waiting for the pipeline Job; sleep 3; done"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              readOnly: true
+      containers:
+        - name: api
+          image: clinical-recon:local
+          imagePullPolicy: IfNotPresent
+          command: ["recon-api", "--host", "0.0.0.0", "--port", "8000"]
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: RECON_DB
+              value: /data/recon.duckdb
+            # Optional. When the Secret exists, every endpoint except /health needs the X-API-Key header.
+            - name: RECON_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: recon-api-key
+                  key: api-key
+                  optional: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: recon-data
+            readOnly: true
+        - name: tmp
+          emptyDir: {}

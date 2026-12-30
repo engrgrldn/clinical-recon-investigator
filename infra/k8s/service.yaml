@@ -1,0 +1,19 @@
+# NodePort 30080 matches kind-config.yaml, so http://127.0.0.1:8000 reaches the API on kind. On minikube use `minikube service` or kubectl port-forward.
+apiVersion: v1
+kind: Service
+metadata:
+  name: recon-api
+  namespace: clinical-recon
+  labels:
+    app.kubernetes.io/name: clinical-recon
+    app.kubernetes.io/component: api
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: clinical-recon
+    app.kubernetes.io/component: api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      nodePort: 30080

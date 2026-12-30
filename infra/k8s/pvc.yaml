@@ -1,0 +1,13 @@
+# The warehouse file. The pipeline Job writes it once, the API reads it read-only. DuckDB allows one writer or many readers, not both at once.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: recon-data
+  namespace: clinical-recon
+  labels:
+    app.kubernetes.io/name: clinical-recon
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

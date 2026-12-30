@@ -1,0 +1,11 @@
+# kind create cluster --name recon --config infra/k8s/kind-config.yaml
+# Maps host 127.0.0.1:8000 to the Service's NodePort 30080. Only your own machine can reach it.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8000
+        listenAddress: "127.0.0.1"
+        protocol: TCP

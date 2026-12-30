@@ -1,0 +1,3 @@
+workspace_host = "https://adb-0000000000000000.0.azuredatabricks.net"
+catalog        = "workspace"
+schema         = "clinical_recon_tf"

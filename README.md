@@ -128,6 +128,14 @@ Rules for this data. The files are CDISC's, supplied "as is", and their terms fo
 
 The investigator, reviewer and verifier agents have each run once on this flow (`evaluation/agent_runs/CDISC-001__*`). No human sign-off is recorded. Not done: dbt, Spark, the API and Airflow do not read it.
 
+## Infrastructure as code (written, not run)
+
+- `infra/terraform/azure`: resource group, ADLS Gen2 storage account (Azure sign-in only, TLS 1.2, no public blobs), Key Vault with Azure RBAC and purge protection, optional Azure Databricks workspace. No secret value is created or stored.
+- `infra/terraform/databricks`: Unity Catalog schema and managed volume.
+- `infra/k8s`: the existing Docker image and read-only API on a local kind or minikube cluster (Deployment, Service, PVC, pipeline Job, non-root, read-only root filesystem).
+
+None of it has been applied. Terraform and OpenTofu providers could not be downloaded, and there was no cluster or Docker daemon. `tofu fmt` is clean, the HCL parses, and the manifests pass the Kubernetes 1.31 schemas. See `infra/terraform/README.md` and `infra/k8s/README.md`.
+
 ## Results page
 
 `ui/recon-demo.html` is a one-file, read-only page that shows the saved CDISC-001 results: checks, missing-record pattern, review chain and limits. It embeds counts, keys, labels and agent verdicts only, never data files or result values. Rebuild it with `python -m clinical_recon.cdisc check --data-dir data/cdisc > check.json` and then `python ui/build_demo.py --check-json check.json`. It does not run the checks. A page that runs them would need the API and is not built.

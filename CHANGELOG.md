@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30: v2.5.0 - Terraform and Kubernetes (written, not run)
+- New `infra/terraform/azure` and `infra/terraform/databricks`, and `infra/k8s` with a kind config, PVC, pipeline Job, API Deployment, Service and kustomization. See the READMEs in those folders.
+- Checked: `tofu fmt` is clean, the HCL parses, and the manifests validate against the Kubernetes 1.31 schemas. 9 new static tests in `tests/test_infra.py` (6 skip without pyyaml, kubernetes-validate and python-hcl2).
+- Not checked: `terraform init`, `validate`, `plan` and `apply` (the provider registries were not reachable), the Docker image build, and any cluster run. Expect small fixes at the first real run.
+
 ## 2026-12-30: v2.4.1 - reviewer and verifier lose the shell
 - `agent/clinical-data-recon-reviewer.md` and `agent/clinical-data-recon-verifier.md` no longer list `Bash`. They reach the engine only through the read-only MCP tools. The investigator keeps its narrow shell (it writes the audit copy).
 - MCP tools `check_report` and `review_status` accept `report_name`, a `.md` file in the case's investigation folder, so an agent does not retype a report. Names with a path, a symlink or a non-`.md` ending are refused.
