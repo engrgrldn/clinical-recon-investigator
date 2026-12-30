@@ -64,7 +64,7 @@ jobs:
           from airflow.models import DagBag
           bag = DagBag(dag_folder="dags", include_examples=False)
           assert not bag.import_errors, bag.import_errors
-          dag = bag.get_dag("recon_pipeline")
+          dag = bag.dags["recon_pipeline"]
           order = [t.task_id for t in dag.topological_sort()]
           expected = ["generate_synthetic_cases", "ingest", "dbt_build", "parity", "monitor"]
           assert order == expected, order

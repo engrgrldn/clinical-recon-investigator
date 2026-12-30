@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30: CI fix for the Airflow job
+- `.github/workflows/ci.yml`: the DAG check called `bag.get_dag`, which in Airflow 3 reads the metadata database. The CI runner has none (`no such table: dag`), so the job failed. It now reads `bag.dags`, which needs no database. Seen first in the real GitHub Actions log. The other four jobs (Python 3.11 and 3.13 tests, wheel, Docker image build) passed.
+
 ## 2026-12-30: test fix for Windows
 - `tests/test_recon_checks.py`: the helper that lists files used the operating system's path separator, so `test_writes_only_inside_investigation` failed on Windows. It now uses forward slashes. First run on Windows: 138 tests, this was the only failure. Found by running the tests on a Windows PC without the optional packages installed (55 skipped).
 
